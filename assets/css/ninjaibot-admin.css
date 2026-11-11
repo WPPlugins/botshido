@@ -1,0 +1,1101 @@
+/****************************************************************************
+ * CUSTOM PROPERTIES — brand palette centralizzata
+ ****************************************************************************/
+:root {
+    --ninjaibot-primary:      #d32f2f;
+    --ninjaibot-primary-dark: #b71c1c;
+    --ninjaibot-primary-pale: #ffe6e6;
+    --ninjaibot-text:         #333333;
+    --ninjaibot-muted:        #555555;
+    --ninjaibot-border:       #dddddd;
+    --ninjaibot-bg-light:     #f9f9f9;
+    --ninjaibot-radius:       5px;
+}
+
+/****************************************************************************
+ * SEZIONE 1: STILI GENERALI PAGINE AMMINISTRATIVE
+ ****************************************************************************/
+.ninjaibot-admin-css {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ninjaibot-text);
+    padding: 0 20px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    background: #fff;
+    border-radius: 14px;
+    margin: 20px 20px 0 0;
+}
+
+.ninjaibot-admin-header {
+    color: var(--ninjaibot-text);
+    margin: 0 -20px 20px -20px; /* Compensa il padding di .wrap */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    background-color: #fff;
+    border-bottom: 1px solid var(--ninjaibot-border);
+    border-radius: 14px 14px 0 0;
+}
+
+.ninjaibot-admin-footer {
+    border-radius: 0 0 14px 14px;
+}
+
+.ninjaibot-admin-css .ninjaibot-admin-header h1 {
+    margin: 0;
+}
+
+.ninjaibot-admin-css .ninjaibot-admin-footer {
+    background-color: #fff;
+    color: #555555;
+    text-align: center;
+    padding: 10px;
+    margin: 20px -20px -20px -20px; /* Compensa il padding di .wrap */
+}
+
+.ninjaibot-admin-css .ninjaibot-admin-footer p {
+    margin: 0;
+}
+
+.ninjaibot-header-left {
+    /* Stili per il contenitore del logo */
+}
+
+.ninjaibot-logo {
+    max-height: 50px; /* Regola l'altezza del logo secondo necessita. */
+}
+
+.ninjaibot-header-right {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding-right: 4px;
+}
+
+#ninjaibot-chatbot-selector {
+    padding: 5px 10px;
+    font-size: 16px;
+    width: 200px;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Titoli generali nell'area plugin */
+.ninjaibot-admin-css h1 {
+    font-size: 24px;
+    color: var(--ninjaibot-primary);
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.ninjaibot-admin-css legend {
+    font-size: 24px;
+    color: #000;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.mostralo {
+	max-width: 100%;
+	border:1px solid #ccc;
+	border-radius:14px;
+	padding:20px;
+	margin:30px auto;
+}
+
+.mostralo img {
+	max-width: 100%;
+	
+}
+
+/* Responsive Video Content Blocks */
+.ninjaibot-youtube,
+.ninjaibot-vimeo {
+  position: relative;
+  padding-bottom: 56.25%; /* 16:9 aspect ratio */
+  height: 0;
+  overflow: hidden;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.ninjaibot-youtube iframe,
+.ninjaibot-vimeo iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/****************************************************************************
+ * SEZIONE 2: TABS (Tab Header e Tab Content)
+ ****************************************************************************/
+/*
+ * Section tabs: light segmented buttons, deliberately different from the dark
+ * primary bar (.ninjaibot-admin-nav) so users don't mistake tabs for the
+ * plugin-wide navigation, yet clearly clickable (bordered, active one filled).
+ */
+.nav-tab-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 6px !important;
+    margin: 0 0 20px;
+    background: #f3f4f6;
+    border: 1px solid var(--ninjaibot-border) !important;
+    border-radius: 10px;
+}
+
+.nav-tab {
+    margin: 0;
+    padding: 8px 14px;
+    text-decoration: none;
+    color: var(--ninjaibot-text);
+    background: #ffffff;
+    border: 1px solid var(--ninjaibot-border);
+    border-radius: 7px;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.nav-tab:hover {
+    background: var(--ninjaibot-primary-pale);
+    color: var(--ninjaibot-primary-dark);
+    border-color: var(--ninjaibot-primary);
+}
+
+.nav-tab:focus-visible {
+    outline: 2px solid var(--ninjaibot-primary);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.nav-tab-active,
+.nav-tab-active:hover,
+.nav-tab-active:focus {
+    background: var(--ninjaibot-primary);
+    color: #ffffff;
+    border-color: var(--ninjaibot-primary);
+    box-shadow: 0 2px 4px rgba(211, 47, 47, 0.25);
+    font-size: 13px;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+
+/****************************************************************************
+ * SEZIONE 3: FORM, TABELLE E INPUT NEL BACKEND
+ ****************************************************************************/
+/* Contenuto interno delle impostazioni */
+.ninjaibot-admin-css .ninjaibot-settings-content {
+    padding: 0 20px;
+}
+
+/* Tabelle */
+.ninjaibot-admin-css table.form-table {
+    padding: 0 20px !important;
+}
+
+.form-table {
+    width: 100%;
+    border-spacing: 0;
+    border-collapse: separate;
+    margin-top: 30px;
+}
+
+.form-table th {
+    text-align: left;
+    padding: 10px;
+    color: #d32f2f;
+    font-weight: bold;
+    width: 250px; /* Larghezza definita per le label */
+}
+
+.form-table td {
+    padding: 10px;
+}
+
+.form-table input,
+.form-table select,
+.form-table textarea {
+    max-width: 400px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    color: #333;
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+}
+
+.form-table input:focus,
+.form-table select:focus,
+.form-table textarea:focus {
+    border-color: #d32f2f;
+    outline: none;
+}
+
+/* Selezione pagine multiple */
+select[multiple] {
+    height: auto;
+}
+
+/* Selettore multiplo personalizzato */
+#custom_ai_chatbot_display_pages {
+    width: 100%;
+    max-width: 400px;
+    height: 200px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    padding: 10px;
+}
+
+
+/****************************************************************************
+ * SEZIONE 4: TONE OF VOICE SLIDERS
+ ****************************************************************************/
+.tone-slider {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 500px;
+    margin: 10px 0;
+}
+
+.tone-slider span {
+    font-family: 'Arial', sans-serif;
+    font-size: 14px;
+    color: #333;
+    margin: 0 10px;
+}
+
+/* Slider di base */
+input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 8px;
+    background: #ddd;
+    border-radius: 5px;
+    outline: none;
+    opacity: 0.7;
+    transition: opacity 0.15s ease-in-out;
+}
+
+input[type="range"]:hover {
+    opacity: 1;
+}
+
+/* Thumb (WebKit) */
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background-color: #0073aa;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out, transform 0.2s;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+input[type="range"]:hover::-webkit-slider-thumb {
+    background-color: #005f7a;
+    transform: scale(1.1);
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+    transform: scale(1.2);
+}
+
+/* Thumb (Moz) */
+input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background-color: #0073aa;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out, transform 0.2s;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+input[type="range"]:hover::-moz-range-thumb {
+    background-color: #005f7a;
+    transform: scale(1.1);
+}
+
+input[type="range"]:active::-moz-range-thumb {
+    transform: scale(1.2);
+}
+
+
+/****************************************************************************
+ * SEZIONE 5: PREVIEW PERSONALIZZAZIONE BACKEND
+ ****************************************************************************/
+
+/* Miniatura accanto ai campi immagine (Appearance + avatar operatore in
+ * Human Handoff). Il src viene tenuto aggiornato da ninjaibot-admin.js. */
+.ninjaibot-media-field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    /* Niente wrap: miniatura, campo e bottone stanno su una riga sola. E'
+     * l'input a restringersi (vedi min-width: 0 sotto), non la riga a spezzarsi. */
+    flex-wrap: nowrap;
+    margin-bottom: 6px;
+}
+
+/* Le descrizioni sotto ai campi immagine sono strette al campo. */
+.ninjaibot-media-field + p {
+    margin: 4px 0 0;
+}
+
+/* Tutto cio' che affianca la miniatura deve poter rimpicciolire: senza
+ * min-width: 0 un flex item non scende sotto la sua larghezza intrinseca e
+ * sborda dalla colonna. Vale anche per il wrapper della pagina Handoff, che
+ * non usa la classe .ninjaibot-media-field-controls. */
+.ninjaibot-media-field > :not(.ninjaibot-media-thumb) {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ninjaibot-media-field-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* size="50" darebbe ~400px fissi: qui il campo occupa lo spazio disponibile
+ * e si comprime quando la colonna e' stretta, invece di mandare a capo il bottone. */
+.ninjaibot-media-field-controls input[type="text"] {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ninjaibot-media-field-controls .button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+/* Sotto la soglia mobile di WordPress i controlli diventano piu' alti:
+ * meglio farli scendere sotto la miniatura che schiacciarli. */
+@media (max-width: 782px) {
+    .ninjaibot-media-field {
+        flex-wrap: wrap;
+    }
+
+    /* Stessa specificita' della regola :not() qui sopra, che altrimenti
+     * vincerebbe imponendo flex-basis: auto. */
+    .ninjaibot-media-field > .ninjaibot-media-field-controls {
+        flex-basis: 100%;
+    }
+}
+
+.ninjaibot-media-thumb {
+    flex: 0 0 auto;
+    background-color: #fff;
+    border: 1px solid #dcdcde;
+}
+
+/* Icone e avatar quadrati: ritaglio circolare come nella chat. */
+.ninjaibot-media-thumb.is-square {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* Campo disattivato (es. side avatar con la checkbox tolta): resta
+ * modificabile ma si vede che non e' in uso. */
+.ninjaibot-media-field.is-disabled .ninjaibot-media-thumb {
+    opacity: 0.4;
+}
+
+/* Il side avatar e' verticale (200x350): va contenuto, non ritagliato. */
+.ninjaibot-media-thumb.is-portrait {
+    width: 44px;
+    height: 74px;
+    border-radius: 6px;
+    object-fit: contain;
+    padding: 2px;
+}
+
+.ninjaibot-customization-container {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.ninjaibot-customization-form {
+    flex: 1 1 50%;
+    min-width: 300px;
+    background-color: #f9f9f9;
+    padding: 15px;
+    border: 1px solid #e5e5e5;
+}
+
+.ninjaibot-chatbot-preview {
+    flex: 1 1 40%;
+    min-width: 380px;
+    background-color: #f9f9f9;
+    padding: 15px;
+    border: 1px solid #e5e5e5;
+    position: sticky;
+    top: 32px;
+    align-self: flex-start;
+}
+
+@media (max-width: 1024px) {
+    .ninjaibot-customization-container {
+        flex-direction: column;
+    }
+
+    .ninjaibot-customization-form,
+    .ninjaibot-chatbot-preview {
+        margin-right: 0;
+    }
+}
+
+.ninjaibot-chatbot-preview h2 {
+    margin-top: 0;
+}
+
+/* Contenitore anteprima chatbot */
+#chatbot-preview {
+    /* Altezza e scala dell'anteprima: usate anche per compensare lo spazio
+     * vuoto lasciato dal transform (che non riduce il box di layout). */
+    --ninjaibot-preview-height: clamp(480px, 70vh, 640px);
+    --ninjaibot-preview-scale: 0.8;
+    border: 1px solid var(--ninjaibot-border);
+    padding: 10px;
+    background-color: #fff;
+    max-width: 100%;
+    overflow: visible; /* consente al side avatar di non venire tagliato dall'overflow */
+    position: relative;
+}
+
+#chatbot-preview #ninjaibot-modal {
+    position: relative;
+    max-width: 350px;
+    border: 1px solid #ddd;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    margin: 0 auto;
+    margin-top: 20px;
+    display: block;
+    height: var(--ninjaibot-preview-height); /* sovrascrive height: 72vh da ninjaibot.css */
+    /* Scala leggermente l'anteprima */
+    transform: scale(var(--ninjaibot-preview-scale));
+    transform-origin: top left;
+    /* Recupera lo spazio non occupato dalla scala */
+    margin-bottom: calc(var(--ninjaibot-preview-height) * (var(--ninjaibot-preview-scale) - 1));
+}
+
+#chatbot-preview #ninjaibot-modal.with-avatar {
+    margin-left: 210px;
+    margin-right: 0;
+}
+
+/* -----------------------------------------------------------------------
+ * Fix color picker: il selettore .ninjaibot-admin-css .button applica
+ * background-color rosso (brand primary) anche al pulsante swatch di
+ * wp-color-picker (class="button wp-color-result"). Qui lo sovrascriviamo
+ * con specificità maggiore così iris può impostare il suo stile inline.
+ * -------------------------------------------------------------------- */
+.ninjaibot-admin-css button.wp-color-result,
+.ninjaibot-admin-css a.wp-color-result {
+    background-color: #ccc; /* placeholder neutro; iris sovrascrive con stile inline */
+    color: transparent;
+    border: 1px solid #aaa;
+    padding: 0;
+    width: 30px;
+    height: 28px;
+    display: inline-block;
+    vertical-align: middle;
+    border-radius: 3px;
+}
+
+/* Fix color picker: evita che l'input .my-color-field occupi troppo spazio
+ * nella colonna stretta del form (form a 50% → td ~ 200-300px di larghezza).
+ * Lasciamo 40px per il pulsante swatch a destra. */
+.form-table .wp-picker-container {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+}
+
+.form-table input.my-color-field {
+    max-width: 160px;
+    width: 160px;
+    padding: 6px 8px; /* override del padding:10px generico */
+    flex-shrink: 1;
+}
+
+/* FAB + Teaser preview area */
+#chatbot-fab-preview-area {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1px solid var(--ninjaibot-border);
+    border-top: none;
+}
+
+#chatbot-fab-preview-area #ninjaibot-fab {
+    position: relative;
+    bottom: auto;
+    right: auto;
+    z-index: auto;
+    flex-shrink: 0;
+}
+
+#chatbot-fab-preview-area .ninjaibot-teaser {
+    position: relative;
+    bottom: auto;
+    right: auto;
+    z-index: auto;
+}
+
+#chatbot-preview #ninjaibot-modal #ninjaibot-body {
+    padding: 0;
+    margin: 0;
+}
+
+#chatbot-preview #ninjaibot-chat-window {
+    /* L'altezza la determina il flex di #ninjaibot-body: cosi' l'area messaggi
+     * cresce insieme al modal invece di fermarsi a un limite fisso. */
+    max-height: none;
+    overflow-y: auto;
+}
+
+#chatbot-preview .ninjaibot-chat-message {
+    margin: 10px;
+}
+
+#chatbot-preview .ninjaibot-chat-message .ninjaibot-message-header {
+    display: flex;
+    align-items: center;
+}
+
+#chatbot-preview .ninjaibot-chat-message.ninjaibot-bot-message .ninjaibot-message-header {
+    flex-direction: row;
+}
+
+#chatbot-preview .ninjaibot-chat-message.ninjaibot-user-message .ninjaibot-message-header {
+    flex-direction: row-reverse !important;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+#chatbot-preview .ninjaibot-chat-message .ninjaibot-message-header .ninjaibot-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+}
+
+#chatbot-preview .ninjaibot-chat-message p {
+    margin: 5px 0 0 0;
+    padding: 8px;
+    border-radius: 10px;
+}
+
+/* Messaggi dell'utente */
+#chatbot-preview .ninjaibot-chat-message.ninjaibot-user-message {
+    text-align: right;
+}
+
+#chatbot-preview .ninjaibot-chat-message.ninjaibot-user-message .ninjaibot-message-name {
+    margin-left: 10px;
+}
+
+#chatbot-preview .ninjaibot-chat-message.ninjaibot-user-message p {
+    display: inline-block;
+    background-color: #0073aa;
+    color: #ffffff;
+    padding: 8px;
+    border-radius: 10px;
+    margin: 5px 10px;
+}
+
+/* Input e footer dell'anteprima */
+#chatbot-preview #ninjaibot-chat-input {
+    display: flex;
+    padding: 10px;
+}
+
+#chatbot-preview #ninjaibot-chat-input input {
+    flex: 1;
+    padding: 8px;
+}
+
+#chatbot-preview #ninjaibot-chat-input button {
+    padding: 8px 12px;
+}
+
+#chatbot-preview #ninjaibot-header {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+}
+
+#chatbot-preview #ninjaibot-footer {
+    padding: 10px;
+    text-align: center;
+    background-color: #f9f9f9;
+    border-top: 1px solid #e5e5e5;
+}
+
+#chatbot-preview #ninjaibot-footer p {
+    margin: 0;
+}
+
+
+/****************************************************************************
+ * SEZIONE 6: ANIMAZIONI ICONA FLUTTUANTE (FAB - BUBBLE)
+ ****************************************************************************/
+/* FAB Animazione continua */
+#ninjaibot-fab.fab-animated.fab-animation-continuous {
+    animation: pulse 2s infinite;
+}
+
+/* FAB Animazione intermittente */
+#ninjaibot-fab.fab-animated.fab-animation-intermittent {
+    animation: pulse 2s infinite;
+    animation-delay: 3s;
+    animation-iteration-count: infinite;
+    animation-direction: normal;
+    animation-fill-mode: forwards;
+}
+
+/* FAB Animazione di movimento */
+#ninjaibot-fab.fab-animated.fab-animation-move {
+    animation: move 2s infinite;
+}
+
+/* FAB Animazione bounce */
+#ninjaibot-fab.fab-animated.fab-animation-bounce {
+    animation: fabBounce 1.5s infinite;
+}
+
+/* FAB Animazione heartbeat */
+#ninjaibot-fab.fab-animated.fab-animation-heartbeat {
+    animation: fabHeartbeat 1.8s infinite;
+}
+
+/* FAB Animazione wobble */
+#ninjaibot-fab.fab-animated.fab-animation-wobble {
+    animation: fabWobble 2s infinite;
+}
+
+/* FAB Animazione swing */
+#ninjaibot-fab.fab-animated.fab-animation-swing {
+    transform-origin: top center;
+    animation: fabSwing 2s infinite;
+}
+
+/* FAB Animazione flash */
+#ninjaibot-fab.fab-animated.fab-animation-flash {
+    animation: fabFlash 3s infinite;
+}
+
+/* FAB Animazione tada */
+#ninjaibot-fab.fab-animated.fab-animation-tada {
+    animation: fabTada 2s infinite;
+}
+
+/* Definizione delle keyframes */
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+    }
+    20% {
+        transform: scale(1.1);
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+    }
+    40% {
+        transform: scale(1);
+        box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+    }
+}
+
+@keyframes move {
+    0% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-5px);
+    }
+    50% {
+        transform: translateX(5px);
+    }
+    75% {
+        transform: translateX(-5px);
+    }
+    100% {
+        transform: translateX(0);
+    }
+}
+
+@keyframes fabBounce {
+    0%, 100% { transform: translateY(0); }
+    40%       { transform: translateY(-10px); }
+    60%       { transform: translateY(-5px); }
+}
+
+@keyframes fabHeartbeat {
+    0%, 100% { transform: scale(1); }
+    14%       { transform: scale(1.1); }
+    28%       { transform: scale(1); }
+    42%       { transform: scale(1.15); }
+    70%       { transform: scale(1); }
+}
+
+@keyframes fabWobble {
+    0%, 100% { transform: rotate(0deg); }
+    20%       { transform: rotate(-8deg); }
+    40%       { transform: rotate(8deg); }
+    60%       { transform: rotate(-5deg); }
+    80%       { transform: rotate(5deg); }
+}
+
+@keyframes fabSwing {
+    0%, 100% { transform: rotate(0deg); }
+    25%       { transform: rotate(10deg); }
+    75%       { transform: rotate(-10deg); }
+}
+
+@keyframes fabFlash {
+    0%, 50%, 100% { opacity: 1; }
+    25%, 75%       { opacity: 0.3; }
+}
+
+@keyframes fabTada {
+    0%                  { transform: scale(1) rotate(0deg); }
+    10%, 20%            { transform: scale(0.95) rotate(-5deg); }
+    30%, 50%, 70%, 90%  { transform: scale(1.1) rotate(5deg); }
+    40%, 60%, 80%       { transform: scale(1.1) rotate(-5deg); }
+    100%                { transform: scale(1) rotate(0deg); }
+}
+
+
+/****************************************************************************
+ * SEZIONE 7: ELEMENTI E STILI GENERALI
+ ****************************************************************************/
+/* Pulsanti */
+.ninjaibot-admin-css button {
+    background-color: #d32f2f;
+    color: #fff;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s ease;
+}
+
+.ninjaibot-button:hover,
+.ninjaibot-admin-css button:hover {
+    background-color: #b71c1c;
+}
+
+/* Titoli nell'admin personalizzato */
+.ninjaibot-admin h1,
+.ninjaibot-admin h2,
+.ninjaibot-admin h3 {
+    color: #2e2e2e;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.ninjaibot-admin-css h2 {
+    font-size: 20px;
+}
+
+/* Input generali */
+.ninjaibot-admin-css input,
+.ninjaibot-admin-css select,
+.ninjaibot-admin-css textarea {
+    padding: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+}
+
+.ninjaibot-admin-css input:focus,
+.ninjaibot-admin-css select:focus,
+.ninjaibot-admin-css textarea:focus {
+    border-color: #d32f2f;
+    outline: none;
+}
+
+/* Box generici */
+.ninjaibot-box {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* Pulsanti WP standard */
+.ninjaibot-admin-css .button {
+    padding: 10px 15px;
+    background-color: var(--ninjaibot-primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--ninjaibot-radius);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.ninjaibot-admin-css .button:hover {
+    background-color: var(--ninjaibot-primary-dark);
+    transform: translateY(-2px);
+}
+
+.ninjaibot-admin-css .button-primary {
+    background-color: var(--ninjaibot-primary);
+}
+
+.ninjaibot-admin-css .button-primary:hover {
+    background-color: var(--ninjaibot-primary-dark);
+}
+
+
+/****************************************************************************
+ * SEZIONE 8: SHORTCODE GUIDE (pre)
+ ****************************************************************************/
+.ninjaibot-admin-css pre {
+    background-color: var(--ninjaibot-bg-light);
+    padding: 10px;
+    color: var(--ninjaibot-primary);
+    border-left: 4px solid var(--ninjaibot-primary);
+    font-family: monospace;
+    font-size: 14px;
+    overflow: auto;
+}
+
+/* API Settings UX */
+.ninjaibot-api-table .description {
+  max-width: 720px;
+}
+
+.ninjaibot-inline-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ninjaibot-status {
+  margin: 10px 0 0;
+  font-weight: 600;
+}
+
+.ninjaibot-status-on {
+  color: #2e7d32;
+}
+
+.ninjaibot-status-off {
+  color: #c62828;
+}
+
+.ninjaibot-api-table {
+  border-collapse: separate;
+  border-spacing: 0 8px;
+}
+
+.ninjaibot-api-table .ninjaibot-section-title td {
+  background: #f3f5f7;
+  border-left: 4px solid #d32f2f;
+  color: #1d2327;
+  font-weight: 700;
+  padding: 10px 12px;
+}
+
+.ninjaibot-api-table .ninjaibot-section-row th,
+.ninjaibot-api-table .ninjaibot-section-row td {
+  background: #ffffff;
+  border-top: 1px solid #e6e8eb;
+  border-bottom: 1px solid #e6e8eb;
+}
+
+.ninjaibot-api-table .ninjaibot-section-row th {
+  border-left: 1px solid #e6e8eb;
+  border-radius: 8px 0 0 8px;
+}
+
+.ninjaibot-api-table .ninjaibot-section-row td {
+  border-right: 1px solid #e6e8eb;
+  border-radius: 0 8px 8px 0;
+}
+
+
+/****************************************************************************
+ * SEZIONE 9: UI POLISH — input/select uniformità e layout
+ ****************************************************************************/
+
+/*
+ * 9.1  SELECT – min-width globale
+ * Senza min-width i browser restringono il select alla larghezza del testo
+ * più lungo presente nelle option, che per select con valori numerici brevi
+ * (es. 10/25/50) diventa minuscolo e la freccia ▾ copre il testo.
+ * Il padding-right extra (28px) garantisce spazio alla freccia nativa.
+ */
+.ninjaibot-admin-css select,
+.wrap select {
+    min-width: 160px;
+    padding-right: 28px;
+    box-sizing: border-box;
+}
+
+/* Eccezione: il select chatbot nell'header header-right è già 200px */
+#ninjaibot-chatbot-selector {
+    min-width: 180px;
+}
+
+/* Select "Recent events per page" — valori corti, bastano 90px */
+select[name="recent_per_page"] {
+    min-width: 90px;
+}
+
+/* Select filtro evento e chatbot nell'analytics — testi più lunghi */
+select[name="event_filter"],
+select[name="chatbot_id"] {
+    min-width: 200px;
+}
+
+/* Embedding model — testo molto lungo ("text-embedding-3-small (recommended)") */
+select[name="ninjaibot_embedding_model"] {
+    min-width: 300px;
+    max-width: 500px;
+}
+
+/* Override: il form-table esistente pone max-width:400px anche sui select,
+   il che va bene per i select grandi ma limita quelli piccoli già gestiti sopra. */
+.form-table select {
+    min-width: 160px;
+}
+
+/*
+ * 9.2  BASE PROMPT TEXTAREA
+ * La rimozione di cols="50" non basta: il form-table applica max-width:400px
+ * a tutti i textarea. Qui estendiamo solo il base prompt a larghezza piena.
+ */
+#custom_ai_chatbot_base_prompt {
+    width: 100% !important;
+    max-width: 800px !important;
+    min-height: 140px;
+    box-sizing: border-box;
+}
+
+/*
+ * 9.3  FLOW STEPS TABLE
+ * Rimosso max-width:960px inline dal template; forziamo larghezza piena
+ * e usiamo table-layout:fixed per colonne proporzionali.
+ */
+#ninjaibot-flow-steps-table {
+    width: 100%;
+    table-layout: fixed;
+}
+
+/* Colonne fisse */
+#ninjaibot-flow-steps-table th:nth-child(1),
+#ninjaibot-flow-steps-table td:nth-child(1) { width: 88px; }   /* Step ID  */
+
+#ninjaibot-flow-steps-table th:nth-child(2),
+#ninjaibot-flow-steps-table td:nth-child(2) { width: 150px; }  /* Field name */
+
+/* Colonna 3 — "Question shown to the user" — fluida, prende lo spazio restante */
+
+#ninjaibot-flow-steps-table th:nth-child(4),
+#ninjaibot-flow-steps-table td:nth-child(4) { width: 120px; }  /* Answer type */
+
+#ninjaibot-flow-steps-table th:nth-child(5),
+#ninjaibot-flow-steps-table td:nth-child(5) { width: 200px; }  /* Options / Branch */
+
+#ninjaibot-flow-steps-table th:nth-child(6),
+#ninjaibot-flow-steps-table td:nth-child(6) { width: 100px; }  /* Next step */
+
+#ninjaibot-flow-steps-table th:nth-child(7),
+#ninjaibot-flow-steps-table td:nth-child(7) { width: 80px; }   /* Remove */
+
+/* Input e textarea dentro la tabella devono riempire la cella */
+#ninjaibot-flow-steps-table input[type="text"],
+#ninjaibot-flow-steps-table textarea {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    box-sizing: border-box;
+    padding: 6px 8px;
+}
+
+#ninjaibot-flow-steps-table select {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    box-sizing: border-box;
+    padding: 6px 8px;
+    padding-right: 24px;
+}
+
+/* Free build: Pro badge and the box that replaces a Pro section. */
+.ninjaibot-pro-badge {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--ninjaibot-primary, #d32f2f);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.6;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    vertical-align: middle;
+}
+.nav-tab-active .ninjaibot-pro-badge {
+    background: #ffffff;
+    color: var(--ninjaibot-primary, #d32f2f);
+}
+.ninjaibot-pro-upsell {
+    max-width: 720px;
+    margin: 12px 0 20px;
+    padding: 16px 20px;
+    border: 1px solid var(--ninjaibot-primary, #d32f2f);
+    border-left-width: 4px;
+    border-radius: 8px;
+    background: var(--ninjaibot-primary-pale, #ffe6e6);
+}
+.ninjaibot-pro-upsell p {
+    margin: 0 0 10px;
+}
+.ninjaibot-pro-upsell p:last-child {
+    margin-bottom: 0;
+}
+.ninjaibot-pro-upsell-title {
+    font-size: 14px;
+}
