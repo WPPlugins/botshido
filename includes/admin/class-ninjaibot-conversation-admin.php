@@ -297,8 +297,8 @@ class NinjaiBot_Conversation_Admin {
                     'chatbot_id' => $chatbot_filter,
                 ), array('%d') );
             } elseif ( function_exists( 'ninjaibot_is_allowed_table' ) && ninjaibot_is_allowed_table( $table_name ) ) {
-                $deleted = $wpdb->query( "DELETE FROM `{$table_name}`" );
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                $deleted = $wpdb->query( "DELETE FROM `{$table_name}`" );
             } else {
                 $deleted = false;
             }
@@ -384,6 +384,7 @@ class NinjaiBot_Conversation_Admin {
         $table = $wpdb->prefix . 'ninjaibot_analytics_events';
         $table_exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) === $table;
         $chatbot_table = $wpdb->prefix . 'ninjaibot_chatbots';
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Table name built from $wpdb->prefix; SHOW COLUMNS cannot be prepared.
         $analytics_columns = ( $table_exists ? $wpdb->get_col( "SHOW COLUMNS FROM {$table}", 0 ) : array() );
         $analytics_columns = ( is_array( $analytics_columns ) ? $analytics_columns : array() );
         $table_has_chatbot_id = in_array( 'chatbot_id', $analytics_columns, true );
@@ -464,6 +465,7 @@ class NinjaiBot_Conversation_Admin {
         $recent_events = array();
         $recent_total = 0;
         if ( $table_exists ) {
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Table name built from $wpdb->prefix; SHOW COLUMNS cannot be prepared.
             $analytics_columns = $wpdb->get_col( "SHOW COLUMNS FROM {$table}", 0 );
             $analytics_columns = ( is_array( $analytics_columns ) ? $analytics_columns : array() );
             $has_opener_slot = in_array( 'opener_slot', $analytics_columns, true );

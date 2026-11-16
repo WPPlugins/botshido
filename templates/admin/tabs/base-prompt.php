@@ -27,6 +27,15 @@ if ( ! defined( 'ABSPATH' ) ) {
         <p><?php esc_html_e( 'Controls variation in wording (0–1): lower values favor more consistent answers; higher values allow more variety. Some models manage this automatically and ignore the setting. This does not add knowledge or guarantee accurate answers.', 'botshido' ); ?></p></td>
     </tr>
   </table>
+  <?php if ( file_exists( __DIR__ . '/partials/custom-intents__premium_only.php' ) ) : ?>
+    <?php include __DIR__ . '/partials/custom-intents__premium_only.php'; ?>
+  <?php else : ?>
+    <?php
+    // Keep custom intents saved under Pro: the settings form would otherwise
+    // store them as empty when this tab is saved in the Free build.
+    ?>
+    <input type="hidden" name="custom_ai_chatbot_custom_intents" value="<?php echo esc_attr( (string) get_option( 'custom_ai_chatbot_custom_intents', '' ) ); ?>" />
+  <?php endif; ?>
   <h2><?php esc_html_e( 'Chatbot\'s Tone of Voice', 'botshido' ); ?></h2>
   <p class="description"><?php esc_html_e( 'The center position is neutral. These sliders guide writing style; these sliders take precedence if they conflict with tone instructions in the Base Prompt.', 'botshido' ); ?></p>
   <table class="form-table">

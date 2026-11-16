@@ -21,8 +21,8 @@
     error_occurred: 'An error occurred.',
     reset_confirm: 'Reset the current conversation?',
     close_label: 'Close',
-    disclaimer_title: 'Disclaimer',
-    disclaimer_text: 'This AI chatbot can make mistakes. Please verify important information independently and do not treat its responses as absolute truth.'
+    disclaimer_title: 'AI Disclaimer',
+    disclaimer_text: 'You are interacting with an AI system, not a human. It can make mistakes: verify important information independently.'
   };
 
   function escapeMarkup(value) {
@@ -251,7 +251,7 @@
           closeDialog(false);
         }
 
-        $title.text(options.title || strings.disclaimer_title || 'Disclaimer');
+        $title.text(options.title || strings.disclaimer_title || 'AI Disclaimer');
         $message.text(message || '');
         $cancel.text(options.closeText || strings.close_label || 'Close');
         $confirm.hide().prop('disabled', true);
@@ -1247,7 +1247,7 @@
 
     function openDisclaimerDialog() {
       var $link = getEl('ninjaibot-disclaimer-link');
-      var title = $link.data('disclaimer-title') || strings.disclaimer_title || 'Disclaimer';
+      var title = $link.data('disclaimer-title') || strings.disclaimer_title || 'AI Disclaimer';
       var message = $link.data('disclaimer-message') || strings.disclaimer_text || '';
 
       openInfoDialog(message, {
@@ -1540,6 +1540,11 @@
         scrollChatToBottom();
       }
 
+      dispatchChatRequest(false);
+
+      // isRetry: second attempt after the server refused the session (403).
+      function dispatchChatRequest(isRetry) {
+      var requestToken;
       pendingChatRequestId += 1;
       requestToken = pendingChatRequestId;
 
@@ -1607,6 +1612,17 @@
           return;
         }
 
+        // 403 = the server no longer recognises this browser as the owner of
+        // the session (cookies blocked or cleared, cookie not delivered).
+        // Instead of leaving the visitor stuck, continue in a fresh session:
+        // the visible chat stays, the message is sent again once. The old
+        // conversation is not exposed; the assistant just loses its context.
+        if (!isRetry && xhr && xhr.status === 403) {
+          startFreshSessionKeepingChat();
+          dispatchChatRequest(true);
+          return;
+        }
+
         getEl('ninjaibot-typing-indicator').hide();
 
         // The backend sends specific, localized error messages (429 rate
@@ -1632,6 +1648,14 @@
         getEl('ninjaibot-user-input').trigger('focus');
         saveChatHistory();
       });
+      }
+    }
+
+    // New session ID for this tab without clearing the chat on screen.
+    function startFreshSessionKeepingChat() {
+      removeSessionValue('session_id');
+      sessionId = getOrCreateSessionId();
+      injectSessionIdIntoLeadForms(getEl('ninjaibot-chat-window'));
     }
     function submitLeadForm($form) {
       var payload = $form.serializeArray();

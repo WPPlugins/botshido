@@ -215,6 +215,9 @@ settings_errors();
               <input type="text" name="custom_ai_chatbot_bot_name" value="<?php echo esc_attr( $bot_name ); ?>" size="50" />
               <p>
                 <?php esc_html_e( 'Enter the name for the bot.', 'botshido' ); ?>
+              </p>
+              <p class="description">
+                <?php esc_html_e( 'Choose a name that leaves no doubt that this is an AI (for example "Ninji AI" or "Virtual assistant"). A human name without an AI label can make visitors think they are talking to a person.', 'botshido' ); ?>
               </p></td>
           </tr>
           <!-- Bot Colors -->
@@ -416,6 +419,19 @@ settings_errors();
           <p><?php esc_html_e( 'These are alternative greetings: the widget shows one at a time, not all three in sequence. Leave unused fields empty; clear all three to remove the greeting.', 'botshido' ); ?></p>
         <?php endif; ?>
         <p><?php esc_html_e( 'These messages are used by the teaser bubble before the chat window is opened.', 'botshido' ); ?></p>
+        <p><?php esc_html_e( 'State in the first sentence that this is an AI assistant, for example "Hi! I am Ninji, the AI assistant of this website." The AI Disclaimer link in the chat footer is only the detailed version.', 'botshido' ); ?></p>
+        <?php
+        $ninjaibot_has_opening_message = false;
+        foreach ( array( 1, 2, 3 ) as $ninjaibot_slot ) {
+          if ( '' !== trim( (string) get_option( 'custom_ai_chatbot_opening_message_' . $ninjaibot_slot, '' ) ) ) {
+            $ninjaibot_has_opening_message = true;
+            break;
+          }
+        }
+        if ( ! $ninjaibot_has_opening_message ) :
+          ?>
+          <div class="notice notice-warning inline"><p><?php esc_html_e( 'There is no opening message, so nothing in the chat tells visitors that they are talking to an AI. The AI Disclaimer link in the footer is not enough on its own: add an opening message that says it.', 'botshido' ); ?></p></div>
+        <?php endif; ?>
         <table class="form-table">
           <tr valign="top">
             <th scope="row"><?php esc_html_e( 'Opening Message 1', 'botshido' ); ?></th>

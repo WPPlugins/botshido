@@ -50,6 +50,8 @@ $subpages = array(
   ),
 );
 ?>
+<?php /* Anchor for WordPress core: admin notices from other plugins are moved here, above the Botshido header, instead of landing inside it. */ ?>
+<h2 class="wp-header-end" style="display:none;"></h2>
 <div class="ninjaibot-admin-css">
 <div class="ninjaibot-admin-header">
   <div class="ninjaibot-header-left">

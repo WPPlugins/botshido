@@ -242,6 +242,49 @@ class NinjaiBot_Chatbot_Manager {
 	 * @param array<string, mixed> $configuration Raw configuration.
 	 * @return array<string, mixed>
 	 */
+	/**
+	 * Parse the "custom intents" textarea into slugs and descriptions.
+	 *
+	 * One intent per line, "slug: description" (description optional). Slugs are
+	 * sanitized with sanitize_key and capped at 32 chars, descriptions at 140;
+	 * at most 10 intents are kept. The reserved label 'none' is ignored.
+	 *
+	 * @param string $text Raw textarea content.
+	 * @return array{intents: array<string>, intent_hints: array<string, string>}
+	 */
+	public static function parse_custom_intents( $text ) {
+		$result = array( 'intents' => array(), 'intent_hints' => array() );
+		$lines  = preg_split( '/[\r\n]+/', (string) $text );
+		if ( ! is_array( $lines ) ) {
+			return $result;
+		}
+		foreach ( $lines as $line ) {
+			if ( count( $result['intents'] ) >= 10 ) {
+				break;
+			}
+			$line = trim( $line );
+			if ( '' === $line ) {
+				continue;
+			}
+			$slug        = $line;
+			$description = '';
+			$colon       = strpos( $line, ':' );
+			if ( false !== $colon ) {
+				$slug        = substr( $line, 0, $colon );
+				$description = trim( substr( $line, $colon + 1 ) );
+			}
+			$slug = substr( sanitize_key( str_replace( array( ' ', '-' ), '_', trim( $slug ) ) ), 0, 32 );
+			if ( '' === $slug || 'none' === $slug || in_array( $slug, $result['intents'], true ) ) {
+				continue;
+			}
+			$result['intents'][] = $slug;
+			if ( '' !== $description ) {
+				$result['intent_hints'][ $slug ] = substr( sanitize_text_field( $description ), 0, 140 );
+			}
+		}
+		return $result;
+	}
+
 	protected function normalize_configuration( array $configuration ) {
 		$normalized = array(
 			'enabled'                       => ! empty( $configuration['enabled'] ) ? 1 : 0,
@@ -280,6 +323,26 @@ class NinjaiBot_Chatbot_Manager {
 			'kb_faq_hash'                   => isset( $configuration['kb_faq_hash'] ) ? sanitize_text_field( $configuration['kb_faq_hash'] ) : '',
 			'kb_training_hash'              => isset( $configuration['kb_training_hash'] ) ? sanitize_text_field( $configuration['kb_training_hash'] ) : '',
 		);
+
+		// Custom intents (Pro: used by content-block intent triggers).
+		// Canonical source is the admin textarea (intents_text, one "slug: description"
+		// per line); 'intents' and 'intent_hints' are derived from it. When a caller
+		// sets 'intents' programmatically (templates, imports) without text, keep it.
+		$normalized['intents_text'] = isset( $configuration['intents_text'] ) ? sanitize_textarea_field( $configuration['intents_text'] ) : '';
+		$parsed_intents             = self::parse_custom_intents( $normalized['intents_text'] );
+		if ( empty( $parsed_intents['intents'] ) && isset( $configuration['intents'] ) && is_array( $configuration['intents'] ) ) {
+			$parsed_intents['intents'] = array_values( array_unique( array_filter( array_map( 'sanitize_key', $configuration['intents'] ) ) ) );
+			if ( isset( $configuration['intent_hints'] ) && is_array( $configuration['intent_hints'] ) ) {
+				foreach ( $configuration['intent_hints'] as $hint_slug => $hint_text ) {
+					$hint_slug = sanitize_key( $hint_slug );
+					if ( '' !== $hint_slug ) {
+						$parsed_intents['intent_hints'][ $hint_slug ] = sanitize_text_field( (string) $hint_text );
+					}
+				}
+			}
+		}
+		$normalized['intents']      = $parsed_intents['intents'];
+		$normalized['intent_hints'] = $parsed_intents['intent_hints'];
 
 		// Handoff fields.
 		$normalized['handoff_enabled']             = ! empty( $configuration['handoff_enabled'] ) ? 1 : 0;
@@ -338,8 +401,8 @@ class NinjaiBot_Chatbot_Manager {
 	protected function normalize_api_settings( array $api_settings ) {
 		return array(
 			'provider'          => $this->normalize_enum( isset( $api_settings['provider'] ) ? $api_settings['provider'] : 'openai', array( 'openai', 'mistral', 'anthropic', 'grok' ), 'openai' ),
-			'model'             => isset( $api_settings['model'] ) ? sanitize_text_field( $api_settings['model'] ) : 'gpt-4o-mini',
-			'model_openai'      => isset( $api_settings['model_openai'] ) ? sanitize_text_field( $api_settings['model_openai'] ) : 'gpt-4o-mini',
+			'model'             => isset( $api_settings['model'] ) ? sanitize_text_field( $api_settings['model'] ) : 'gpt-6-luna',
+			'model_openai'      => isset( $api_settings['model_openai'] ) ? sanitize_text_field( $api_settings['model_openai'] ) : 'gpt-6-luna',
 			'model_mistral'     => isset( $api_settings['model_mistral'] ) ? sanitize_text_field( $api_settings['model_mistral'] ) : 'mistral-small-latest',
 			'model_anthropic'   => isset( $api_settings['model_anthropic'] ) ? sanitize_text_field( $api_settings['model_anthropic'] ) : 'claude-sonnet-5-5',
 			'model_grok'        => isset( $api_settings['model_grok'] ) ? sanitize_text_field( $api_settings['model_grok'] ) : 'grok-4.7',

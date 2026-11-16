@@ -87,7 +87,7 @@ class NinjaiBot_OpenAI_Provider implements NinjaiBot_LLM_Provider_Interface {
       ),
     );
 
-    if ( preg_match( '/^gpt-(?:6(?:-|$)|5\.6(?:-|$))/', $model ) ) {
+    if ( preg_match( '/^gpt-(?:6(?:[.-]|$)|5\.6(?:-|$))/', $model ) ) {
       $body['reasoning'] = array( 'effort' => 'low' );
     }
     if ( $this->supports_temperature( $model ) ) {
@@ -178,6 +178,31 @@ class NinjaiBot_OpenAI_Provider implements NinjaiBot_LLM_Provider_Interface {
   }
 
   /**
+   * Replacement for a retired GPT-4 era model, used only once OpenAI answers
+   * that the model no longer exists (shutdown announced for 2027-01-14).
+   * Until then the saved model keeps being used as chosen.
+   *
+   * @param string $model       Model id.
+   * @param int    $status_code HTTP status code.
+   * @param array  $body        Provider response body.
+   * @return string Replacement model id, or '' when none applies.
+   */
+  private function get_retired_model_replacement( $model, $status_code, $body ) {
+    $replacements = array(
+      'gpt-4o-mini' => 'gpt-6-luna',
+      'gpt-4o'      => 'gpt-6.1-terra',
+    );
+    $model = (string) $model;
+    if ( ! isset( $replacements[ $model ] ) ) {
+      return '';
+    }
+
+    $error_code = is_array( $body ) && isset( $body['error']['code'] ) ? sanitize_text_field( (string) $body['error']['code'] ) : '';
+
+    return ( 404 === (int) $status_code || 'model_not_found' === $error_code ) ? $replacements[ $model ] : '';
+  }
+
+  /**
    * @param array $payload Request payload.
    * @param array $config  Provider config.
    * @return array|WP_Error
@@ -193,7 +218,7 @@ class NinjaiBot_OpenAI_Provider implements NinjaiBot_LLM_Provider_Interface {
       $temperature = 0.7;
     }
 
-    $model = isset( $payload['model'] ) ? (string) $payload['model'] : 'gpt-4o-mini';
+    $model = isset( $payload['model'] ) ? (string) $payload['model'] : 'gpt-6-luna';
     $use_responses_api = $this->is_responses_model( $model );
 
     $request_body = $use_responses_api
@@ -212,7 +237,12 @@ class NinjaiBot_OpenAI_Provider implements NinjaiBot_LLM_Provider_Interface {
     $status_code = isset( $result['status_code'] ) ? (int) $result['status_code'] : 0;
     $body = isset( $result['body'] ) ? $result['body'] : array();
 
-    $fallback_model = $status_code >= 400 && $use_responses_api ? $this->get_fallback_model( $model, $status_code, $body ) : '';
+    $fallback_model = '';
+    if ( $status_code >= 400 ) {
+      $fallback_model = $use_responses_api
+        ? $this->get_fallback_model( $model, $status_code, $body )
+        : $this->get_retired_model_replacement( $model, $status_code, $body );
+    }
     if ( '' !== $fallback_model ) {
       $fallback_request_body = $this->build_responses_body( $payload, $temperature, $fallback_model );
       $fallback_result = $this->perform_http_request( $endpoint, $fallback_request_body, $config['api_key'] );

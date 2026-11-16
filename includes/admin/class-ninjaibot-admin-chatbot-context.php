@@ -129,7 +129,8 @@ class NinjaiBot_Admin_Chatbot_Context {
    * @return int
    */
   public function get_current_chatbot_id() {
-    $requested_id = isset( $_GET['chatbot_id'] ) ? absint( wp_unslash( $_GET['chatbot_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- View selection only; remembering it requires the switch nonce below.
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- View selection only; remembering it requires the switch nonce below.
+    $requested_id = isset( $_GET['chatbot_id'] ) ? absint( wp_unslash( $_GET['chatbot_id'] ) ) : 0;
     $manager      = $this->get_chatbot_manager();
     $user_id      = get_current_user_id();
 

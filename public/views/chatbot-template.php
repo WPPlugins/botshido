@@ -93,12 +93,12 @@ $show_logo         = ! empty( $ui_settings['show_logo'] );
 $instance_id       = isset( $instance_id ) ? (string) $instance_id : ( 'ninjaibot-' . $chatbot->get_id() );
 $switcher_config   = isset( $switcher_config ) && is_array( $switcher_config ) ? $switcher_config : array();
 $fab_mode          = ! empty( $switcher_config['mode'] ) ? (string) $switcher_config['mode'] : 'single';
-$disclaimer_label  = __( 'Disclaimer', 'botshido' );
-$disclaimer_text   = sprintf(
-	/* translators: %s: site name */
-	__( 'You are interacting with an AI-powered chatbot operated by %s. It may produce incorrect or incomplete information. Do not rely on its responses for medical, legal, financial, or other critical decisions — always verify with a qualified professional. (EU AI Act, Art. 50)', 'botshido' ),
-	get_bloginfo( 'name' )
+$ninjaibot_disclaimer_defaults = function_exists( 'ninjaibot_default_disclaimer' ) ? ninjaibot_default_disclaimer() : array(
+	'label' => __( 'AI Disclaimer', 'botshido' ),
+	'text'  => __( 'You are interacting with an AI system, not a human.', 'botshido' ),
 );
+$disclaimer_label  = function_exists( 'ninjaibot_i18n_translate_chatbot_string' ) ? ninjaibot_i18n_translate_chatbot_string( $chatbot->get_id(), 'configuration_disclaimer_label', $ninjaibot_disclaimer_defaults['label'] ) : $ninjaibot_disclaimer_defaults['label'];
+$disclaimer_text   = function_exists( 'ninjaibot_i18n_translate_chatbot_string' ) ? ninjaibot_i18n_translate_chatbot_string( $chatbot->get_id(), 'configuration_disclaimer_text', $ninjaibot_disclaimer_defaults['text'] ) : $ninjaibot_disclaimer_defaults['text'];
 ?>
 <div class="ninjaibot-instance" data-instance-id="<?php echo esc_attr( $instance_id ); ?>" data-chatbot-id="<?php echo esc_attr( $chatbot->get_id() ); ?>">
 	<div id="ninjaibot-fab" class="<?php echo esc_attr( trim( $fab_classes . ' fab-mode-' . $fab_mode ) ); ?>" style="--ninjaibot-fab-accent: <?php echo esc_attr( $topbar_bg_color ); ?>;" data-chatbot-id="<?php echo esc_attr( $chatbot->get_id() ); ?>" data-fab-mode="<?php echo esc_attr( $fab_mode ); ?>" role="button" tabindex="0" aria-label="<?php echo esc_attr__( 'Open chatbot', 'botshido' ); ?>">

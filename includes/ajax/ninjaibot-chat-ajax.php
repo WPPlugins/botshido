@@ -218,7 +218,8 @@ function ninjaibot_get_response() {
   if ( function_exists( 'wp_set_time_limit' ) ) {
     wp_set_time_limit( 150 );
   } elseif ( function_exists( 'set_time_limit' ) ) {
-    @set_time_limit( 150 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+    // phpcs:ignore WordPress.PHP.NoSilencedErrors
+    @set_time_limit( 150 );
   }
 
   check_ajax_referer( 'ninjaibot_nonce', 'nonce' );
@@ -335,7 +336,8 @@ function ninjaibot_get_response() {
 
   // Resolve block list once and pass it along with the client-supplied list of
   // already-triggered IDs so display_once blocks are not repeated in a session.
-  $triggered_ids_raw = isset( $_POST['triggered_block_ids'] ) ? wp_unslash( $_POST['triggered_block_ids'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+  // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+  $triggered_ids_raw = isset( $_POST['triggered_block_ids'] ) ? wp_unslash( $_POST['triggered_block_ids'] ) : array();
   $triggered_ids     = is_array( $triggered_ids_raw ) ? $triggered_ids_raw : array();
   $blocks            = ninjaibot_get_runtime_content_blocks( $chatbot_context );
 
@@ -383,11 +385,15 @@ function ninjaibot_get_response() {
   */
 
   // Read any custom intents configured on this chatbot (extends the default set).
-  $configured_intents = array();
+  $configured_intents      = array();
+  $configured_intent_hints = array();
   if ( $chatbot_context instanceof NinjaiBot_Chatbot_Context ) {
     $chatbot_config = $chatbot_context->get_configuration();
     if ( isset( $chatbot_config['intents'] ) && is_array( $chatbot_config['intents'] ) ) {
       $configured_intents = $chatbot_config['intents'];
+    }
+    if ( isset( $chatbot_config['intent_hints'] ) && is_array( $chatbot_config['intent_hints'] ) ) {
+      $configured_intent_hints = $chatbot_config['intent_hints'];
     }
   }
 
@@ -408,6 +414,7 @@ function ninjaibot_get_response() {
       'temperature'                     => $temperature,
       'conversation'                    => $llm_conversation,
       'intents'                         => $configured_intents,
+      'intent_hints'                    => $configured_intent_hints,
       'base_prompt'                     => ninjaibot_get_runtime_prompt_value( $chatbot_context, 'base_prompt', 'custom_ai_chatbot_base_prompt', '' ),
       'retrieved_context'               => $retrieved_context,
       'tone_funny_serious'              => intval( ninjaibot_get_runtime_config_value( $chatbot_context, 'tone_funny_serious', 'custom_ai_chatbot_tone_funny_serious', 0 ) ),

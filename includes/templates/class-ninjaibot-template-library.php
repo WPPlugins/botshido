@@ -47,7 +47,7 @@ class NinjaiBot_Template_Library {
   if(!is_string($id) || !isset(self::presets()[$id])) {return self::error(__('Template not found.','botshido'));}
   $t=self::decode(file_get_contents(NINJAIBOT_PLUGIN_DIR.'templates/presets/'.$id.'.json'));
   if(!is_wp_error($t) && strpos((string)get_locale(),'it')===0) {
-   $copy=array('default'=>array('Assistente','Come posso aiutarti?'),'support'=>array('Assistenza clienti','Ciao! Di cosa hai bisogno? Descrivi la tua richiesta e ti aiuto a trovare le informazioni disponibili.'),'services'=>array('I nostri servizi','Ciao! Quale servizio ti interessa? Ti aiuto a trovare le informazioni più utili.'));
+   $copy=array('default'=>array('Assistente','Ciao! Sono Ninji, l’assistente AI di questo sito. Come posso aiutarti?'),'support'=>array('Assistenza clienti','Ciao! Sono Leo, l’assistente AI di questo sito per l’assistenza. Di cosa hai bisogno? Descrivi la tua richiesta e ti aiuto a trovare le informazioni disponibili.'),'services'=>array('I nostri servizi','Ciao! Sono Aria, l’assistente AI di questo sito. Quale servizio ti interessa? Ti aiuto a trovare le informazioni più utili.'));
    $t['ui_settings']['title']=$copy[$id][0];$t['ui_settings']['user_name']='Tu';$t['ui_settings']['input_placeholder']='Scrivi un messaggio…';$t['ui_settings']['opening_message_1']=$copy[$id][1];
   }
   return $t;

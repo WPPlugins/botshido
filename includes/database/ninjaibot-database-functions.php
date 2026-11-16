@@ -149,7 +149,8 @@ function ninjaibot_flush_table_schema_cache( $table_name = '' ) {
     // Also clear all persistent transient caches — table name is unknown so
     // we cannot target them individually; a full flush is the safe choice here.
     global $wpdb;
-    $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_ninjaibot_schema_%' OR option_name LIKE '_transient_timeout_ninjaibot_schema_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+    $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_ninjaibot_schema_%' OR option_name LIKE '_transient_timeout_ninjaibot_schema_%'" );
     return;
   }
 
@@ -190,7 +191,8 @@ function ninjaibot_get_table_columns( $table_name ) {
     if ( false !== $cached && is_array( $cached ) ) {
       $ninjaibot_table_schema_cache['columns'][ $table_name ] = $cached;
     } else {
-      $columns = $wpdb->get_col( "SHOW COLUMNS FROM {$table_name}", 0 ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+      // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+      $columns = $wpdb->get_col( "SHOW COLUMNS FROM {$table_name}", 0 );
       $columns = is_array( $columns ) ? $columns : array();
       $ninjaibot_table_schema_cache['columns'][ $table_name ] = $columns;
       set_transient( $transient_key, $columns, DAY_IN_SECONDS );
@@ -227,7 +229,8 @@ function ninjaibot_get_table_indexes( $table_name ) {
     if ( false !== $cached && is_array( $cached ) ) {
       $ninjaibot_table_schema_cache['indexes'][ $table_name ] = $cached;
     } else {
-      $indexes = $wpdb->get_results( "SHOW INDEX FROM {$table_name}", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+      // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+      $indexes = $wpdb->get_results( "SHOW INDEX FROM {$table_name}", ARRAY_A );
       $indexes = is_array( $indexes ) ? $indexes : array();
       $ninjaibot_table_schema_cache['indexes'][ $table_name ] = $indexes;
       set_transient( $transient_key, $indexes, DAY_IN_SECONDS );
@@ -316,43 +319,53 @@ function ninjaibot_maybe_add_chatbot_storage_columns() {
   }
 
   if ( ninjaibot_table_has_column( $conversation_table, 'session_id' ) && ! ninjaibot_table_has_column( $conversation_table, 'chatbot_id' ) ) {
-    $wpdb->query( "ALTER TABLE `{$conversation_table}` ADD COLUMN chatbot_id BIGINT UNSIGNED NOT NULL DEFAULT 0 FIRST" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $wpdb->query( "ALTER TABLE `{$conversation_table}` ADD COLUMN chatbot_id BIGINT UNSIGNED NOT NULL DEFAULT 0 FIRST" );
     ninjaibot_flush_table_schema_cache( $conversation_table );
   }
   if ( ninjaibot_table_has_column( $conversation_table, 'chatbot_id' ) && ! ninjaibot_conversations_has_chatbot_primary_key( $conversation_table ) ) {
-    $wpdb->query( "ALTER TABLE `{$conversation_table}` DROP PRIMARY KEY, ADD PRIMARY KEY (chatbot_id, session_id)" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $wpdb->query( "ALTER TABLE `{$conversation_table}` DROP PRIMARY KEY, ADD PRIMARY KEY (chatbot_id, session_id)" );
     ninjaibot_flush_table_schema_cache( $conversation_table );
   }
   if ( ninjaibot_table_has_column( $conversation_table, 'chatbot_id' ) && ! ninjaibot_table_has_index( $conversation_table, 'chatbot_id' ) ) {
-    $wpdb->query( "ALTER TABLE `{$conversation_table}` ADD KEY chatbot_id (chatbot_id)" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $wpdb->query( "ALTER TABLE `{$conversation_table}` ADD KEY chatbot_id (chatbot_id)" );
     ninjaibot_flush_table_schema_cache( $conversation_table );
   }
   if ( ninjaibot_table_has_column( $analytics_table, 'session_id' ) && ! ninjaibot_table_has_column( $analytics_table, 'chatbot_id' ) ) {
-    $wpdb->query( "ALTER TABLE `{$analytics_table}` ADD COLUMN chatbot_id BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER id" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $wpdb->query( "ALTER TABLE `{$analytics_table}` ADD COLUMN chatbot_id BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER id" );
     ninjaibot_flush_table_schema_cache( $analytics_table );
   }
   if ( ninjaibot_table_has_column( $analytics_table, 'chatbot_id' ) && ! ninjaibot_table_has_index( $analytics_table, 'chatbot_id' ) ) {
-    $wpdb->query( "ALTER TABLE `{$analytics_table}` ADD KEY chatbot_id (chatbot_id)" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $wpdb->query( "ALTER TABLE `{$analytics_table}` ADD KEY chatbot_id (chatbot_id)" );
     ninjaibot_flush_table_schema_cache( $analytics_table );
   }
   if ( ninjaibot_table_has_column( $docs_table, 'source_key' ) && ! ninjaibot_table_has_column( $docs_table, 'chatbot_id' ) ) {
-    $wpdb->query( "ALTER TABLE `{$docs_table}` ADD COLUMN chatbot_id BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER id" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $wpdb->query( "ALTER TABLE `{$docs_table}` ADD COLUMN chatbot_id BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER id" );
     ninjaibot_flush_table_schema_cache( $docs_table );
   }
   if ( ninjaibot_table_has_column( $docs_table, 'chatbot_id' ) && ! ninjaibot_table_has_index( $docs_table, 'chatbot_id' ) ) {
-    $wpdb->query( "ALTER TABLE `{$docs_table}` ADD KEY chatbot_id (chatbot_id)" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $wpdb->query( "ALTER TABLE `{$docs_table}` ADD KEY chatbot_id (chatbot_id)" );
     ninjaibot_flush_table_schema_cache( $docs_table );
   }
   if ( ninjaibot_table_has_column( $chunks_table, 'doc_id' ) && ! ninjaibot_table_has_column( $chunks_table, 'chatbot_id' ) ) {
-    $wpdb->query( "ALTER TABLE `{$chunks_table}` ADD COLUMN chatbot_id BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER id" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $wpdb->query( "ALTER TABLE `{$chunks_table}` ADD COLUMN chatbot_id BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER id" );
     ninjaibot_flush_table_schema_cache( $chunks_table );
   }
   if ( ninjaibot_table_has_column( $chunks_table, 'chatbot_id' ) && ! ninjaibot_table_has_index( $chunks_table, 'chatbot_id' ) ) {
-    $wpdb->query( "ALTER TABLE `{$chunks_table}` ADD KEY chatbot_id (chatbot_id)" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $wpdb->query( "ALTER TABLE `{$chunks_table}` ADD KEY chatbot_id (chatbot_id)" );
     ninjaibot_flush_table_schema_cache( $chunks_table );
   }
   if ( ninjaibot_table_has_column( $chunks_table, 'chunk_length' ) && ! ninjaibot_table_has_column( $chunks_table, 'embedding' ) ) {
-    $wpdb->query( "ALTER TABLE `{$chunks_table}` ADD COLUMN embedding LONGTEXT NULL DEFAULT NULL AFTER chunk_length" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $wpdb->query( "ALTER TABLE `{$chunks_table}` ADD COLUMN embedding LONGTEXT NULL DEFAULT NULL AFTER chunk_length" );
     ninjaibot_flush_table_schema_cache( $chunks_table );
   }
 }
@@ -1126,8 +1139,10 @@ function ninjaibot_revoke_kb_post( $post_id ) {
   }
 
   $placeholders = implode( ',', array_fill( 0, count( $doc_ids ), '%d' ) );
-  $wpdb->query( $wpdb->prepare( "DELETE FROM {$chunks_table} WHERE doc_id IN ({$placeholders})", $doc_ids ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-  $wpdb->query( $wpdb->prepare( "DELETE FROM {$docs_table} WHERE id IN ({$placeholders})", $doc_ids ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+  // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+  $wpdb->query( $wpdb->prepare( "DELETE FROM {$chunks_table} WHERE doc_id IN ({$placeholders})", $doc_ids ) );
+  // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+  $wpdb->query( $wpdb->prepare( "DELETE FROM {$docs_table} WHERE id IN ({$placeholders})", $doc_ids ) );
 }
 
 /**
@@ -1565,6 +1580,30 @@ function ninjaibot_delete_kb_url_sources( $source_keys, $chatbot_id = 0 ) {
 
   return $deleted;
 }
+/**
+ * Run a FULLTEXT (MATCH ... AGAINST) query without letting $wpdb print its failure.
+ *
+ * Databases without MySQL FULLTEXT (SQLite, used by WordPress Studio and
+ * Playground) reject the query. The callers already fall back to LIKE and to a
+ * plain chunk listing, but with errors displayed $wpdb would print the failure
+ * into the AJAX response and break the JSON the chat widget expects. Error
+ * display is restored even if the query throws.
+ *
+ * @param string $prepared_sql Fully prepared SQL.
+ * @return array<int, array<string, mixed>>|null Rows, or null when the query failed.
+ */
+function ninjaibot_get_fulltext_results( $prepared_sql ) {
+  global $wpdb;
+
+  $previous = $wpdb->suppress_errors( true );
+  try {
+    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.UnescapedDBParameter, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Caller passes SQL already built with $wpdb->prepare().
+    return $wpdb->get_results( $prepared_sql, ARRAY_A );
+  } finally {
+    $wpdb->suppress_errors( $previous );
+  }
+}
+
 function ninjaibot_get_kb_context_for_query( $query, $limit = 4, $chatbot_id = 0 ) {
   global $wpdb;
 
@@ -1636,7 +1675,8 @@ function ninjaibot_get_kb_context_for_query( $query, $limit = 4, $chatbot_id = 0
              ORDER BY MATCH(c.chunk_text) AGAINST (%s IN NATURAL LANGUAGE MODE) DESC
              LIMIT %d";
         $emb_params  = array_merge( array( $query ), $params, array( $query, $candidate_limit ) );
-        $emb_results = $wpdb->get_results( $wpdb->prepare( $emb_sql, $emb_params ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+        $emb_results = ninjaibot_get_fulltext_results( $wpdb->prepare( $emb_sql, $emb_params ) );
 
         if ( empty( $emb_results ) ) {
           /**
@@ -1656,7 +1696,8 @@ function ninjaibot_get_kb_context_for_query( $query, $limit = 4, $chatbot_id = 0
                ORDER BY c.id DESC
                LIMIT %d";
           $emb_params  = array_merge( $params, array( $scan_limit ) );
-          $emb_results = $wpdb->get_results( $wpdb->prepare( $emb_sql, $emb_params ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+          // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+          $emb_results = $wpdb->get_results( $wpdb->prepare( $emb_sql, $emb_params ), ARRAY_A );
         }
 
         if ( ! empty( $emb_results ) ) {
@@ -1705,10 +1746,10 @@ function ninjaibot_get_kb_context_for_query( $query, $limit = 4, $chatbot_id = 0
        LIMIT %d";
 
   // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.UnescapedDBParameter -- Internal table names and fixed clauses only; every value is bound with $wpdb->prepare().
-  $results = $wpdb->get_results( $wpdb->prepare( $sql, $sql_params ), ARRAY_A );
+  $results = ninjaibot_get_fulltext_results( $wpdb->prepare( $sql, $sql_params ) );
 
   if ( empty( $results ) ) {
-    $like = '%' . $wpdb->esc_like( substr( $query, 0, 80 ) ) . '%';
+    $like ='%' . $wpdb->esc_like( substr( $query, 0, 80 ) ) . '%';
     $like_params = array_merge( array( $like ), $params, array( $limit ) );
     $sql_like = "SELECT c.id, c.chunk_text
          FROM $chunks_table c
@@ -1747,7 +1788,8 @@ function ninjaibot_get_kb_context_for_query( $query, $limit = 4, $chatbot_id = 0
          WHERE $fallback_where_sql
          ORDER BY c.doc_id ASC, c.chunk_index ASC
          LIMIT %d";
-    $results = $wpdb->get_results( $wpdb->prepare( $sql_fallback, $fallback_params ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+    $results = $wpdb->get_results( $wpdb->prepare( $sql_fallback, $fallback_params ), ARRAY_A );
   }
 
   if ( empty( $results ) ) {
@@ -1785,7 +1827,8 @@ function ninjaibot_clear_kb_embeddings() {
   if ( $found !== $table ) {
     return 0;
   }
-  $cleared = $wpdb->query( "UPDATE {$table} SET embedding = NULL WHERE embedding IS NOT NULL" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+  // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+  $cleared = $wpdb->query( "UPDATE {$table} SET embedding = NULL WHERE embedding IS NOT NULL" );
   return false === $cleared ? 0 : (int) $cleared;
 }
 
@@ -2294,7 +2337,8 @@ function ninjaibot_set_handoff_status( $session_id, $chatbot_id, $status ) {
       $insert['chatbot_id'] = (int) $chatbot_id;
       $insert_fmt[]         = '%d';
     }
-    $wpdb->insert( $table, $insert, $insert_fmt ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+    $wpdb->insert( $table, $insert, $insert_fmt );
   }
   return true;
 }
@@ -2314,9 +2358,11 @@ function ninjaibot_get_handoff_status( $session_id, $chatbot_id = 0 ) {
   }
   $table = $wpdb->prefix . 'ninjaibot_conversations';
   if ( (int) $chatbot_id > 0 && function_exists( 'ninjaibot_table_has_column' ) && ninjaibot_table_has_column( $table, 'chatbot_id' ) ) {
-    return $wpdb->get_var( $wpdb->prepare( "SELECT handoff_status FROM $table WHERE session_id = %s AND chatbot_id = %d LIMIT 1", $session_id, (int) $chatbot_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    return $wpdb->get_var( $wpdb->prepare( "SELECT handoff_status FROM $table WHERE session_id = %s AND chatbot_id = %d LIMIT 1", $session_id, (int) $chatbot_id ) );
   }
-  return $wpdb->get_var( $wpdb->prepare( "SELECT handoff_status FROM $table WHERE session_id = %s LIMIT 1", $session_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+  // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+  return $wpdb->get_var( $wpdb->prepare( "SELECT handoff_status FROM $table WHERE session_id = %s LIMIT 1", $session_id ) );
 }
 
 /**
@@ -2333,9 +2379,11 @@ function ninjaibot_get_handoff_requested_at( $session_id, $chatbot_id = 0 ) {
   }
   $table = $wpdb->prefix . 'ninjaibot_conversations';
   if ( (int) $chatbot_id > 0 && function_exists( 'ninjaibot_table_has_column' ) && ninjaibot_table_has_column( $table, 'chatbot_id' ) ) {
-    return $wpdb->get_var( $wpdb->prepare( "SELECT handoff_requested_at FROM $table WHERE session_id = %s AND chatbot_id = %d LIMIT 1", $session_id, (int) $chatbot_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    return $wpdb->get_var( $wpdb->prepare( "SELECT handoff_requested_at FROM $table WHERE session_id = %s AND chatbot_id = %d LIMIT 1", $session_id, (int) $chatbot_id ) );
   }
-  return $wpdb->get_var( $wpdb->prepare( "SELECT handoff_requested_at FROM $table WHERE session_id = %s LIMIT 1", $session_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+  // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+  return $wpdb->get_var( $wpdb->prepare( "SELECT handoff_requested_at FROM $table WHERE session_id = %s LIMIT 1", $session_id ) );
 }
 
 /**
@@ -2353,12 +2401,14 @@ function ninjaibot_get_pending_handoffs( $chatbot_id = 0, $limit = 50 ) {
   }
   $table = $wpdb->prefix . 'ninjaibot_conversations';
   if ( (int) $chatbot_id > 0 && function_exists( 'ninjaibot_table_has_column' ) && ninjaibot_table_has_column( $table, 'chatbot_id' ) ) {
-    return (array) $wpdb->get_results( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    return (array) $wpdb->get_results( $wpdb->prepare(
       "SELECT session_id, chatbot_id, handoff_status, handoff_requested_at, last_interaction FROM $table WHERE handoff_status IN ('pending','active') AND chatbot_id = %d ORDER BY handoff_requested_at DESC LIMIT %d",
       (int) $chatbot_id, (int) $limit
     ), ARRAY_A );
   }
-  return (array) $wpdb->get_results( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+  // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+  return (array) $wpdb->get_results( $wpdb->prepare(
     "SELECT session_id, chatbot_id, handoff_status, handoff_requested_at, last_interaction FROM $table WHERE handoff_status IN ('pending','active') ORDER BY handoff_requested_at DESC LIMIT %d",
     (int) $limit
   ), ARRAY_A );
@@ -2378,7 +2428,8 @@ function ninjaibot_count_pending_handoffs() {
     return 0;
   }
   $table = $wpdb->prefix . 'ninjaibot_conversations';
-  return (int) $wpdb->get_var( "SELECT COUNT(*) FROM $table WHERE handoff_status = 'pending'" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+  // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+  return (int) $wpdb->get_var( "SELECT COUNT(*) FROM $table WHERE handoff_status = 'pending'" );
 }
 
 

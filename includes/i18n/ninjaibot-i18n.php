@@ -473,6 +473,12 @@ function ninjaibot_i18n_register_chatbot_strings( $chatbot ) {
     }
   }
 
+  // The AI Disclaimer texts are not stored per chatbot: register the defaults so
+  // WPML/Polylang can translate them for each chatbot.
+  $disclaimer = ninjaibot_default_disclaimer();
+  ninjaibot_i18n_register_chatbot_string( $chatbot_id, 'configuration_disclaimer_label', $disclaimer['label'] );
+  ninjaibot_i18n_register_chatbot_string( $chatbot_id, 'configuration_disclaimer_text', $disclaimer['text'] );
+
   if ( isset( $configuration['opening_messages'] ) && is_array( $configuration['opening_messages'] ) ) {
     foreach ( array_values( $configuration['opening_messages'] ) as $index => $message ) {
       ninjaibot_i18n_register_chatbot_string( $chatbot_id, 'configuration_opening_message_' . ( $index + 1 ), $message );
@@ -554,17 +560,37 @@ function ninjaibot_i18n_register_dynamic_strings() {
 }
 add_action( 'init', 'ninjaibot_i18n_register_dynamic_strings', 20 );
 
+/**
+ * Default label and text of the AI Disclaimer shown in the widget footer.
+ *
+ * Shared by the widget template, the script strings and the translation-plugin
+ * registration, so the three always agree.
+ *
+ * @return array{label:string,text:string}
+ */
+function ninjaibot_default_disclaimer() {
+  return array(
+    'label' => __( 'AI Disclaimer', 'botshido' ),
+    'text'  => sprintf(
+      /* translators: %s: site name */
+      __( 'You are interacting with an AI system, not a human. This chatbot is operated by %s. It may produce incorrect or incomplete information. Do not rely on its responses for medical, legal, financial, or other critical decisions — always verify with a qualified professional. (EU AI Act, Art. 50)', 'botshido' ),
+      get_bloginfo( 'name' )
+    ),
+  );
+}
+
+
 /** Seed text in the site's language, independent of the administrator's locale. */
 function ninjaibot_default_opening_message() {
   $locale = (string) get_option( 'WPLANG', 'en_US' );
   $locale = '' !== $locale ? $locale : 'en_US';
   $switched = function_exists( 'switch_to_locale' ) && switch_to_locale( $locale );
   try {
-    $source = 'Hi! I am the virtual assistant for this website. How can I help you?';
-    $message = __( 'Hi! I am the virtual assistant for this website. How can I help you?', 'botshido' );
+    $source = 'Hi! I am the AI assistant of this website. How can I help you?';
+    $message = __( 'Hi! I am the AI assistant of this website. How can I help you?', 'botshido' );
     // Ship an Italian seed even when an older translation catalog is installed.
     if ( $message === $source && 'it' === strtolower( substr( $locale, 0, 2 ) ) ) {
-      $message = 'Ciao! Sono l’assistente virtuale di questo sito. Come posso aiutarti?';
+      $message = 'Ciao! Sono l’assistente AI di questo sito. Come posso aiutarti?';
     }
     return $message;
   } finally {

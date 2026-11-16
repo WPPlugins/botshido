@@ -30,7 +30,7 @@ if ( '' !== $embedding_configuration_warning ) : ?>
       $mistral_constant_key = defined( 'NINJAIBOT_MISTRAL_API_KEY' ) ? trim( (string) NINJAIBOT_MISTRAL_API_KEY ) : '';
       $anthropic_constant_key = defined( 'NINJAIBOT_ANTHROPIC_API_KEY' ) ? trim( (string) NINJAIBOT_ANTHROPIC_API_KEY ) : '';
       $grok_constant_key = defined( 'NINJAIBOT_GROK_API_KEY' ) ? trim( (string) NINJAIBOT_GROK_API_KEY ) : '';
-      $selected_openai_model = get_option( 'custom_ai_chatbot_model_openai', get_option( 'custom_ai_chatbot_model', 'gpt-4o-mini' ) );
+      $selected_openai_model = get_option( 'custom_ai_chatbot_model_openai', get_option( 'custom_ai_chatbot_model', 'gpt-6-luna' ) );
       $selected_mistral_model = get_option( 'custom_ai_chatbot_model_mistral', 'mistral-small-latest' );
       $selected_anthropic_model = get_option( 'custom_ai_chatbot_model_anthropic', 'claude-sonnet-5-5' );
       $selected_grok_model = get_option( 'custom_ai_chatbot_model_grok', 'grok-4.7' );
@@ -63,6 +63,10 @@ if ( '' !== $embedding_configuration_warning ) : ?>
             <option value="grok" <?php selected( $selected_provider, 'grok' ); ?>>xAI (Grok)</option>
           </select>
           <p class="description"><?php esc_html_e( 'Choose the active provider for runtime requests. Test connection checks authentication; Test selected model sends a short AI request and may incur a small API charge.', 'botshido' ); ?></p>
+          <p class="description">
+            <?php esc_html_e( 'Do not have an API key yet?', 'botshido' ); ?>
+            <a href="<?php echo esc_url( ninjaibot_docs_url( 'start/api-keys-costs/' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Step-by-step guide: get an API key and understand the costs', 'botshido' ); ?></a>
+          </p>
         </td>
       </tr>
 

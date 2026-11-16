@@ -125,6 +125,13 @@ class NinjaiBot_Plugin {
     protected $settings_admin;
 
     /**
+     * Discreet review request (Free plugin, Botshido screens only).
+     *
+     * @var NinjaiBot_Review_Notice|null
+     */
+    protected $review_notice;
+
+    /**
      * Constructor.
      */
     public function __construct() {
@@ -149,6 +156,7 @@ class NinjaiBot_Plugin {
         $this->content_block_admin = ( is_admin() ? new NinjaiBot_Content_Block_Admin() : null );
         $this->conversation_admin = ( is_admin() ? new NinjaiBot_Conversation_Admin() : null );
         $this->settings_admin = ( is_admin() ? new NinjaiBot_Settings_Admin() : null );
+        $this->review_notice = ( is_admin() ? new NinjaiBot_Review_Notice() : null );
         // Seeding costs a SHOW TABLES + COUNT on every request it runs in:
         // restrict it to admin/cron requests. After activation the admin
         // lands in wp-admin, so the default chatbot exists before any
@@ -273,6 +281,69 @@ class NinjaiBot_Plugin {
             $this->loader->add_action( 'admin_init', $this->settings_admin, 'register_settings' );
             $this->loader->add_action( 'wp_ajax_ninjaibot_test_api_key', $this->settings_admin, 'ajax_test_api_key' );
         }
+        if ( $this->review_notice instanceof NinjaiBot_Review_Notice ) {
+            $this->loader->add_action( 'admin_init', $this->review_notice, 'record_first_seen' );
+            $this->loader->add_action( 'admin_notices', $this->review_notice, 'maybe_render' );
+            $this->loader->add_action( 'admin_post_ninjaibot_review_notice', $this->review_notice, 'handle_choice' );
+        }
+        // Link to the online documentation: Plugins list and Botshido menu.
+        $this->loader->add_filter(
+            'plugin_row_meta',
+            $this,
+            'add_docs_row_meta',
+            10,
+            2
+        );
+        $this->loader->add_action(
+            'admin_menu',
+            $this,
+            'register_docs_menu',
+            99
+        );
+    }
+
+    /**
+     * Add a Documentation link to the plugin's row in the Plugins list.
+     *
+     * @param array  $links Row meta links.
+     * @param string $file  Plugin basename.
+     * @return array
+     */
+    public function add_docs_row_meta( $links, $file ) {
+        if ( plugin_basename( NINJAIBOT_PLUGIN_FILE ) === $file ) {
+            $links[] = '<a href="' . esc_url( ninjaibot_docs_url() ) . '" target="_blank" rel="noopener">' . esc_html__( 'Documentation', 'botshido' ) . '</a>';
+        }
+        return $links;
+    }
+
+    /**
+     * Add a "Documentation" entry at the end of the Botshido menu that opens the online docs.
+     *
+     * @return void
+     */
+    public function register_docs_menu() {
+        $hook = add_submenu_page(
+            'botshido',
+            __( 'Documentation', 'botshido' ),
+            __( 'Documentation', 'botshido' ),
+            'manage_options',
+            'botshido-docs',
+            '__return_null'
+        );
+        if ( $hook ) {
+            add_action( 'load-' . $hook, array($this, 'redirect_to_docs') );
+        }
+    }
+
+    /**
+     * Redirect the Documentation menu entry to the online documentation.
+     *
+     * @return void
+     */
+    public function redirect_to_docs() {
+        // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- fixed botshido.com URL, opened by an administrator's menu click.
+        wp_redirect( ninjaibot_docs_url() );
+        exit;
     }
 
     /**
@@ -387,31 +458,31 @@ class NinjaiBot_Plugin {
             // the full schema (columns + index): nothing to ALTER here.
             if ( $table_exists ) {
                 // Bypass the transient cache for this check: query the DB directly.
-                $live_columns = $wpdb->get_col( "SHOW COLUMNS FROM {$conversations_table}", 0 );
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                $live_columns = $wpdb->get_col( "SHOW COLUMNS FROM {$conversations_table}", 0 );
                 $live_columns = ( is_array( $live_columns ) ? $live_columns : array() );
                 if ( !in_array( 'handoff_status', $live_columns, true ) ) {
-                    $wpdb->query( "ALTER TABLE `{$conversations_table}` ADD COLUMN `handoff_status` VARCHAR(20) NULL DEFAULT NULL" );
                     // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                    $wpdb->query( "ALTER TABLE `{$conversations_table}` ADD COLUMN `handoff_status` VARCHAR(20) NULL DEFAULT NULL" );
                 }
                 if ( !in_array( 'handoff_requested_at', $live_columns, true ) ) {
-                    $wpdb->query( "ALTER TABLE `{$conversations_table}` ADD COLUMN `handoff_requested_at` DATETIME NULL DEFAULT NULL" );
                     // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                    $wpdb->query( "ALTER TABLE `{$conversations_table}` ADD COLUMN `handoff_requested_at` DATETIME NULL DEFAULT NULL" );
                 }
-                $live_indexes = $wpdb->get_col( "SHOW INDEX FROM {$conversations_table}", 2 );
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                $live_indexes = $wpdb->get_col( "SHOW INDEX FROM {$conversations_table}", 2 );
                 $live_indexes = ( is_array( $live_indexes ) ? $live_indexes : array() );
                 if ( !in_array( 'handoff_status', $live_indexes, true ) ) {
-                    $wpdb->query( "ALTER TABLE `{$conversations_table}` ADD INDEX `handoff_status` (`handoff_status`)" );
                     // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                    $wpdb->query( "ALTER TABLE `{$conversations_table}` ADD INDEX `handoff_status` (`handoff_status`)" );
                 }
                 // Verify before bumping the version: if any ALTER failed, leave
                 // the version unchanged so the migration retries on a later request.
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
                 $final_columns = $wpdb->get_col( "SHOW COLUMNS FROM {$conversations_table}", 0 );
-                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
                 $final_columns = ( is_array( $final_columns ) ? $final_columns : array() );
-                $final_indexes = $wpdb->get_col( "SHOW INDEX FROM {$conversations_table}", 2 );
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                $final_indexes = $wpdb->get_col( "SHOW INDEX FROM {$conversations_table}", 2 );
                 $final_indexes = ( is_array( $final_indexes ) ? $final_indexes : array() );
                 if ( !in_array( 'handoff_status', $final_columns, true ) || !in_array( 'handoff_requested_at', $final_columns, true ) || !in_array( 'handoff_status', $final_indexes, true ) ) {
                     return;
@@ -428,8 +499,8 @@ class NinjaiBot_Plugin {
             // autoloaded into memory on every request of the site.
             $no_autoload_options = array('custom_ai_chatbot_training_data', 'ninjaibot_content_blocks', 'ninjaibot_kb_url_map');
             $autoload_placeholders = implode( ',', array_fill( 0, count( $no_autoload_options ), '%s' ) );
-            $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET autoload = 'no' WHERE option_name IN ({$autoload_placeholders})", $no_autoload_options ) );
             // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET autoload = 'no' WHERE option_name IN ({$autoload_placeholders})", $no_autoload_options ) );
             wp_cache_delete( 'alloptions', 'options' );
             // Same 1.2.2 pass: analytics_events is the most write-heavy table
             // and carried 7 single-column secondary indexes, 4 of which are
@@ -439,8 +510,8 @@ class NinjaiBot_Plugin {
             // never removes indexes.
             $analytics_table = $wpdb->prefix . 'ninjaibot_analytics_events';
             if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $analytics_table ) ) === $analytics_table ) {
-                $live_indexes = $wpdb->get_col( "SHOW INDEX FROM {$analytics_table}", 2 );
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                $live_indexes = $wpdb->get_col( "SHOW INDEX FROM {$analytics_table}", 2 );
                 $live_indexes = ( is_array( $live_indexes ) ? array_unique( $live_indexes ) : array() );
                 foreach ( array(
                     'chatbot_id',
@@ -452,8 +523,8 @@ class NinjaiBot_Plugin {
                     'created_at'
                 ) as $old_index ) {
                     if ( in_array( $old_index, $live_indexes, true ) ) {
-                        $wpdb->query( "ALTER TABLE `{$analytics_table}` DROP INDEX `{$old_index}`" );
                         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                        $wpdb->query( "ALTER TABLE `{$analytics_table}` DROP INDEX `{$old_index}`" );
                     }
                 }
             }

@@ -1,26 +1,28 @@
 === Botshido ===
 Contributors: algenialab
-Tags: chatbot, ai chatbot, openai, claude, assistant
+Tags: chatbot, ai chatbot, openai, claude, gdpr
 Requires at least: 5.4
 Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 1.2.5
+Stable tag: 1.2.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A chatbot with character for WordPress: answers from your own content, GDPR-friendly. Bring your own OpenAI, Claude, Mistral or Grok key.
+AI chatbot for WordPress with character: answers from your own content, GDPR tools. Bring your own OpenAI, Claude, Mistral or Grok key.
 
 == Description ==
 
-Most chatbots just answer. **Botshido answers from your own site, in a voice that sounds like your brand, and points visitors to the right next step.** And it is built to be used responsibly: consent first, your data in your own database, and privacy tools included.
+Most chatbots just answer. **Botshido answers from your own content, in a voice that sounds like your brand, and points visitors to the right next step.** And it is built to be used responsibly: consent first, your data in your own database, and privacy tools included.
 
-Visitors ask a question in a chat widget and get an answer based on **your** pages, posts and instructions, not generic internet knowledge. You connect your own account with OpenAI, Mistral AI, Anthropic (Claude) or xAI (Grok), tell the chatbot who it is and what it knows, and place it on your site. There are no message limits in the plugin and no markup on AI costs: you pay your provider directly, at their prices.
+Visitors ask a question in a chat widget and get an answer based on **your** content (your pages and posts, FAQs, and the text and documents you add) and your instructions, not generic internet knowledge. You connect your own account with OpenAI, Mistral AI, Anthropic (Claude) or xAI (Grok), tell the chatbot who it is and what it knows, and place it on your site. There are no message limits in the plugin and no markup on AI costs: you pay your provider directly, at their prices.
+
+**Documentation:** [Setup wizard and first chatbot](https://botshido.com/docs/start/setup-wizard/) · [Get an API key and understand costs](https://botshido.com/docs/start/api-keys-costs/) · [Privacy and the EU AI Act](https://botshido.com/docs/compliance/ai-act/) · [All documentation](https://botshido.com/docs/) (also in [Italian](https://botshido.com/docs/it/)).
 
 **Why Botshido**
 
-**1. It knows your site, not the internet.**
+**1. Your content. Your knowledge. Better answers.**
 
-Build the knowledge base from your posts and pages, FAQ pairs, and training text or files. For each question Botshido finds the relevant excerpts and answers from them. Tell it what to say when it does not know, to reduce made-up answers.
+Build the knowledge base from your posts and pages, FAQ pairs, and training text or files (.txt and .md); Botshido Pro can also import external web pages. For each question Botshido finds the relevant excerpts and answers from them. Tell it what to say when it does not know, to reduce made-up answers.
 
 **2. A character, not a generic widget.**
 
@@ -43,6 +45,8 @@ Botshido gives you the tools to run a chatbot responsibly:
 * **Clean uninstall.** Deleting the plugin removes its tables and settings.
 
 Compliance also depends on your privacy policy and on your agreement with the AI provider, so this is not legal advice.
+
+**AI transparency.** Botshido helps you tell visitors that they are talking to an AI, as the EU AI Act (Art. 50) asks of chatbots: the bundled chatbots open with a greeting that says so, the admin suggests a bot name that leaves no doubt, an **AI Disclaimer** link in the chat footer explains it in full (translatable per chatbot with WPML or Polylang), and the assistant is instructed to say it is an AI whenever it is asked. How you word and configure it remains your responsibility. [Free checklist](https://botshido.com/docs/compliance/ai-act/) and [privacy notice template](https://botshido.com/docs/compliance/privacy-notice-template/).
 
 **5. Your costs stay under your control.**
 
@@ -114,12 +118,17 @@ Bundled third-party libraries:
 2. Activate the plugin. Activation creates the required database tables.
 3. Go to **Botshido → Settings** and add the API key for your chosen LLM provider.
 4. Enable the widget, or place the `[botshido]` shortcode in a post or page.
+5. Read the documentation at https://botshido.com/docs/ (Italian: https://botshido.com/docs/it/); it is also linked from the Plugins screen and the Botshido menu.
 
 == Frequently Asked Questions ==
 
 = Do I need an API key? =
 
-Yes. The plugin does not ship with any AI service; you connect your own account with OpenAI, Mistral AI, Anthropic (Claude) or xAI (Grok). Usage is billed by the provider according to your plan with them. Create the key in your provider's dashboard and paste it in **Botshido → Settings**.
+Yes. The plugin does not ship with any AI service; you connect your own account with OpenAI, Mistral AI, Anthropic (Claude) or xAI (Grok). Usage is billed by the provider according to your plan with them. Create the key in your provider's dashboard and paste it in **Botshido → Settings**. Step by step, and what you pay for: https://botshido.com/docs/start/api-keys-costs/
+
+= Can I use it with ChatGPT? =
+
+Botshido works with OpenAI’s models, the same family behind ChatGPT, through your own OpenAI API key. A ChatGPT subscription is a different product and does not include an API key: you create the key in the OpenAI developer dashboard and pay for what your visitors use.
 
 = Does it work with Claude and Grok? =
 
@@ -129,9 +138,9 @@ Yes. All four providers (OpenAI, Mistral AI, Anthropic Claude and xAI Grok) are 
 
 The free plugin runs one chatbot, with no limit on messages. Everything listed under "Free features" is included. The Pro features listed above are sold separately.
 
-= How does the chatbot know about my site? =
+= How does the chatbot know about my business? =
 
-You choose what goes into the knowledge base: your posts and pages, FAQ pairs, and training text or files. At each question the chatbot looks up the most relevant excerpts and gives them to the AI model together with your instructions. If it does not find the answer, you can tell it to say so instead of guessing.
+You choose what goes into the knowledge base: your posts and pages, FAQ pairs, and training text or files (.txt and .md). Botshido Pro can also import external web pages, so the knowledge is not limited to what is published on your own site. At each question the chatbot looks up the most relevant excerpts and gives them to the AI model together with your instructions. If it does not find the answer, you can tell it to say so instead of guessing.
 
 = Where can I place the chatbot? =
 
@@ -141,9 +150,13 @@ As a floating widget on the whole site or only on selected pages, or inside any 
 
 Conversations and analytics events with minimized data are stored in your WordPress database, with configurable retention periods. The plugin integrates with the WordPress privacy tools (data export and erasure).
 
-= Is it GDPR compliant? =
+= Does Botshido support GDPR requirements? =
 
 Botshido includes the tools you need to run a chatbot in line with GDPR: an optional consent notice that blocks the chat (and analytics) until the visitor accepts, configurable data retention, conversations kept in your own database, and integration with the WordPress personal data export and erase tools for conversations and analytics. Compliance also depends on your privacy policy and on the agreement you have with your AI provider, so this is not legal advice.
+
+= Does Botshido help with the EU AI Act? =
+
+It helps you tell visitors that they are talking to an AI: the bundled chatbots greet with a sentence that says so, the admin suggests an unambiguous bot name and warns you when no opening message exists, and an AI Disclaimer link in the chat footer gives the full text. How you configure and word it remains your responsibility, and this is not legal advice. The free checklist and a privacy notice template are at https://botshido.com/docs/.
 
 = What happens to a visitor who declines the consent notice? =
 
@@ -165,13 +178,33 @@ You can import a template file (ZIP, with images) in the free plugin. Botshido P
 
 == Screenshots ==
 
-1. The chat widget on the front end, answering from your own instructions and content.
-2. Settings: choose OpenAI, Mistral, Anthropic or xAI and paste your own API key.
-3. Sources: base prompt and knowledge base that shape the chatbot's answers.
-4. Appearance: avatars, colors, texts and a live preview.
-5. Analytics: widget impressions, chat opens and conversation rates.
+1. The chat widget answering from your own content. The greeting says it is an AI assistant (sample conversation).
+2. The AI Disclaimer in the chat footer: an explicit statement that the visitor is talking to an AI.
+3. Three bundled characters, Ninji, Leo and Aria, ready to apply and customize.
+4. Settings: choose OpenAI, Mistral, Anthropic or xAI and paste your own API key.
+5. Sources: the base prompt and the knowledge base that shape the chatbot's answers.
+6. Appearance: avatars, colors, texts and a live preview.
+7. The consent notice shown before the chat starts, with a link to your privacy policy. Turn it on in Settings → GDPR Compliance.
+8. Analytics: widget impressions, chat opens and conversation rates (sample data).
 
 == Changelog ==
 
+= 1.2.6 =
+* AI transparency: the chat footer link is now called "AI Disclaimer" and its text starts with an explicit statement that the visitor is talking to an AI; label and text are translatable per chatbot (WPML/Polylang). The bundled chatbots and new chatbots greet with a sentence that says they are an AI assistant, and the admin suggests an unambiguous bot name and warns when no opening message exists.
+* The system prompt now always tells the assistant to state that it is an AI when asked whether it is a human; this instruction cannot be removed from the base prompt.
+* The bundled chatbots Ninji, Leo and Aria have new, structured base prompts: role, audience, objectives, tone, answer length and mandatory rules (answer only from the knowledge base, no invented data, no sensitive data, never promise a human follow-up that cannot happen). Colors, avatars and names are unchanged. Existing chatbots keep their prompts until the template is applied again.
+* A discreet request for a review on WordPress.org: shown only to administrators of the free plugin, only on Botshido screens, after two weeks of use and at least 10 conversations. It can be postponed or dismissed for good, and nothing is offered or locked in exchange.
+* The Settings API tab and the setup wizard link to the step-by-step guide for getting an API key and understanding the costs.
+* Documentation: a Documentation link in the Plugins list and in the Botshido menu, opening https://botshido.com/docs/ (Italian: /docs/it/ when the administrator's language is Italian).
+* OpenAI models: the list now offers GPT-6.1 (Sol, Terra) next to GPT-6 and GPT-5.6, and the default for new chatbots is gpt-6-luna. GPT-4o and GPT-4o mini are no longer offered because OpenAI is retiring them; chatbots that still use them switch to a current model automatically once OpenAI stops serving them.
+* Claude and Mistral models: the lists now offer Claude Haiku 5.5 (a fast, low-cost option) and Claude Fable 5.2, and Mistral Large 4. The retired or retiring Claude Haiku 4.5, Claude Fable 5.1, Mistral Medium 3.5 and Mistral Large 3 are no longer offered. Saved choices are kept.
+* Fixed: chatting in two browser tabs of the same site no longer locks the first tab out with "Conversation access denied". The session cookie now authorizes the most recent sessions of the browser, and if the server still cannot recognise a session (for example when cookies are blocked or were cleared) the chat continues in a new session instead of stopping.
+* Pro: custom intents now work. A new field in the Base Prompt tab accepts up to 10 intents as "name: description"; the description teaches the AI when to pick your intent, the new intents appear in the Intent trigger list of the content blocks editor, and blocks triggered by them fire with every supported provider.
+
 = 1.2.5 =
 * First public release.
+
+== Upgrade Notice ==
+
+= 1.2.6 =
+Clearer AI disclosure in the chat, current OpenAI, Claude and Mistral models, and a fix for chats locking up when open in two tabs. Chatbots still using GPT-4o switch automatically when OpenAI retires it.

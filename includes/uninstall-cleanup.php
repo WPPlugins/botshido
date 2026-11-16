@@ -41,6 +41,7 @@ function ninjaibot_uninstall_cleanup() {
 		'custom_ai_chatbot_reset_sessions',
 		'custom_ai_chatbot_max_chars',
 		'custom_ai_chatbot_base_prompt',
+		'custom_ai_chatbot_custom_intents',
 		'custom_ai_chatbot_temperature',
 		'custom_ai_chatbot_tone_funny_serious',
 		'custom_ai_chatbot_tone_formal_casual',
@@ -124,11 +125,15 @@ function ninjaibot_uninstall_cleanup() {
 		'ninjaibot_faq_pairs',
 		'ninjaibot_kb_faq_hash',
 		'ninjaibot_version',
+		'ninjaibot_review_first_seen',
 	);
 
 	foreach ( $options as $option ) {
 		delete_option( $option );
 	}
+
+	// Per-user choice of the review request.
+	delete_metadata( 'user', 0, 'ninjaibot_review_notice', '', true );
 
 	// Per-question content-block bindings (slots 1-10).
 	for ( $i = 1; $i <= 10; $i++ ) {
@@ -138,7 +143,8 @@ function ninjaibot_uninstall_cleanup() {
 	// Plugin transients (guided-flow states, schema caches) and rate-limit counter options.
 	global $wpdb;
 	$wpdb->query(
-		"DELETE FROM {$wpdb->options} WHERE option_name LIKE '\_transient\_ninjaibot\_%' OR option_name LIKE '\_transient\_timeout\_ninjaibot\_%' OR option_name LIKE 'ninjaibot\_rl\_%' OR option_name LIKE 'ninjaibot\_template\_undo\_%' OR option_name LIKE 'ninjaibot\_template\_lock\_%'" // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.NotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.NotPrepared
+		"DELETE FROM {$wpdb->options} WHERE option_name LIKE '\_transient\_ninjaibot\_%' OR option_name LIKE '\_transient\_timeout\_ninjaibot\_%' OR option_name LIKE 'ninjaibot\_rl\_%' OR option_name LIKE 'ninjaibot\_template\_undo\_%' OR option_name LIKE 'ninjaibot\_template\_lock\_%'"
 	);
 
 		wp_clear_scheduled_hook( 'ninjaibot_expire_pending_handoffs' );
@@ -155,6 +161,7 @@ function ninjaibot_uninstall_cleanup() {
 	);
 
 	foreach ( $tables as $table ) {
-		$wpdb->query( "DROP TABLE IF EXISTS {$table}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.NotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.NotPrepared
+		$wpdb->query( "DROP TABLE IF EXISTS {$table}" );
 	}
 }

@@ -108,6 +108,7 @@ class NinjaiBot_Settings_Admin {
   private function register_base_prompt_settings() {
     register_setting( 'custom_ai_chatbot_settings_group_base_prompt', 'custom_ai_chatbot_base_prompt', array( $this, 'validate_base_prompt' ) );
     register_setting( 'custom_ai_chatbot_settings_group_base_prompt', 'custom_ai_chatbot_temperature', 'floatval' );
+    register_setting( 'custom_ai_chatbot_settings_group_base_prompt', 'custom_ai_chatbot_custom_intents', array( $this, 'validate_custom_intents' ) );
     register_setting( 'custom_ai_chatbot_settings_group_base_prompt', 'custom_ai_chatbot_tone_funny_serious', 'intval' );
     register_setting( 'custom_ai_chatbot_settings_group_base_prompt', 'custom_ai_chatbot_tone_formal_casual', 'intval' );
     register_setting( 'custom_ai_chatbot_settings_group_base_prompt', 'custom_ai_chatbot_tone_respectful_irreverent', 'intval' );
@@ -308,6 +309,23 @@ class NinjaiBot_Settings_Admin {
         'error'
       );
       return get_option( 'custom_ai_chatbot_base_prompt' );
+    }
+    return $input;
+  }
+
+  /**
+   * Sanitize the custom intents textarea (one "slug: description" per line).
+   *
+   * Stored as typed; slugs and limits are enforced when the chatbot manager
+   * derives the intent list (NinjaiBot_Chatbot_Manager::parse_custom_intents).
+   *
+   * @param mixed $input Raw textarea value.
+   * @return string
+   */
+  public function validate_custom_intents( $input ) {
+    $input = sanitize_textarea_field( (string) $input );
+    if ( strlen( $input ) > 2000 ) {
+      $input = substr( $input, 0, 2000 );
     }
     return $input;
   }

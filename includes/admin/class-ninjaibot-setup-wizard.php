@@ -21,7 +21,7 @@ class NinjaiBot_Setup_Wizard extends NinjaiBot_Admin {
     wp_safe_redirect( $url ); exit;
   }
   public function model_defaults() {
-    return array( 'openai' => 'gpt-4o-mini', 'mistral' => 'mistral-small-latest', 'anthropic' => 'claude-sonnet-5-5', 'grok' => 'grok-4.7' );
+    return array( 'openai' => 'gpt-6-luna', 'mistral' => 'mistral-small-latest', 'anthropic' => 'claude-sonnet-5-5', 'grok' => 'grok-4.7' );
   }
   /** Editable starting point for empty wizard forms; never overwrites stored instructions. */
   public function starter_prompt() {

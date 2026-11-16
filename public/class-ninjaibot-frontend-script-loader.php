@@ -128,12 +128,8 @@ class NinjaiBot_Frontend_Script_Loader {
                 'dialog_title'       => __( 'Confirm Action', 'botshido' ),
                 'handoff_connecting' => __( "One moment, I'm checking whether an operator is available…", 'botshido' ),
                 'handoff_resolved'   => __( 'The operator has closed the session. You can continue chatting with the assistant.', 'botshido' ),
-                'disclaimer_title'   => __( 'Disclaimer', 'botshido' ),
-                'disclaimer_text'    => sprintf( 
-                    /* translators: %s: site name */
-                    __( 'You are interacting with an AI-powered chatbot operated by %s. It may produce incorrect or incomplete information. Do not rely on its responses for medical, legal, financial, or other critical decisions — always verify with a qualified professional. (EU AI Act, Art. 50)', 'botshido' ),
-                    get_bloginfo( 'name' )
-                 ),
+                'disclaimer_title'   => ninjaibot_default_disclaimer()['label'],
+                'disclaimer_text'    => ninjaibot_default_disclaimer()['text'],
             ) );
             wp_localize_script( 'ninjaibot-chatbot-script', 'ninjaibot_auto_open_vars', array(
                 'auto_open_enabled' => $config['auto_open_enabled'],

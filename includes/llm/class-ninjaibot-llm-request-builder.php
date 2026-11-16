@@ -16,7 +16,7 @@ class NinjaiBot_LLM_Request_Builder {
   }
 
   public static function uses_anthropic_json( $model ) {
-    return (bool) preg_match( '/^claude-(?:sonnet-5|opus-5|fable-5)(?:-|$)/', (string) $model );
+    return (bool) preg_match( '/^claude-(?:sonnet-5|opus-5|fable-5|haiku-5)(?:-|$)/', (string) $model );
   }
 
   private static function normalize_tone_value( $value ) {
@@ -106,6 +106,9 @@ class NinjaiBot_LLM_Request_Builder {
 
     $system_content .= __( 'Always reply in the same language used by the user.', 'botshido' ) . "\n\n";
 
+    // Fixed instruction, not editable from the base prompt: the visitor must never be led to believe the assistant is a person (EU AI Act, Art. 50).
+    $system_content .= 'If the user asks whether they are talking to a human or to an AI, state clearly that you are an AI assistant. Never claim or imply that you are a human, even if you have a human name.' . "\n\n";
+
     if ( ! empty( $args['retrieved_context'] ) ) {
       $system_content .= "KNOWLEDGE BASE — authoritative information for this assistant.\n";
       $system_content .= "You MUST use the following information to answer questions about this business or service.\n";
@@ -114,7 +117,7 @@ class NinjaiBot_LLM_Request_Builder {
     }
 
     $provider = isset( $args['provider'] ) ? (string) $args['provider'] : 'openai';
-    $model    = isset( $args['model'] ) ? (string) $args['model'] : 'gpt-4o-mini';
+    $model    = isset( $args['model'] ) ? (string) $args['model'] : 'gpt-6-luna';
 
     // Build the dynamic intent list (default + any custom intents configured on the chatbot).
     $intent_list     = self::build_intent_list( isset( $args['intents'] ) ? $args['intents'] : array() );
@@ -137,6 +140,22 @@ class NinjaiBot_LLM_Request_Builder {
       $system_content .= " - answer: the textual answer to the user (can contain Markdown)\n";
       $system_content .= " - intent: one of [{$intent_list_str}]. If you are unsure, use 'none'.\n";
       $system_content .= "DO NOT write any additional text outside the function call. Return only the function arguments.\n";
+    }
+
+    // Site-specific intent descriptions: without them, models fall back to the
+    // generic label that seems closest and custom intents are never chosen.
+    if ( ! empty( $args['intent_hints'] ) && is_array( $args['intent_hints'] ) ) {
+      $hint_lines = array();
+      foreach ( $args['intent_hints'] as $hint_slug => $hint_text ) {
+        $hint_slug = sanitize_key( $hint_slug );
+        $hint_text = sanitize_text_field( (string) $hint_text );
+        if ( '' !== $hint_slug && '' !== $hint_text && in_array( $hint_slug, $intent_list, true ) ) {
+          $hint_lines[] = "   - {$hint_slug}: {$hint_text}";
+        }
+      }
+      if ( ! empty( $hint_lines ) ) {
+        $system_content .= "Intent meanings (prefer one of these when it matches the user's request):\n" . implode( "\n", $hint_lines ) . "\n";
+      }
     }
 
     $messages   = array();

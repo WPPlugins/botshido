@@ -75,6 +75,11 @@ function ninjaibot_ip_in_ranges( $ip, array $ranges ) {
   return false;
 }
 
+if ( ! defined( 'NINJAIBOT_SESSION_AUTH_MAX_SESSIONS' ) ) {
+  // How many chat sessions (browser tabs) one cookie authorizes per chatbot.
+  define( 'NINJAIBOT_SESSION_AUTH_MAX_SESSIONS', 5 );
+}
+
 /**
  * Return the cookie name used to authorize a chatbot session.
  *
@@ -109,11 +114,49 @@ function ninjaibot_get_session_auth_cookie_value( $session_id, $chatbot_id ) {
  * @return bool
  */
 function ninjaibot_has_valid_session_auth_cookie( $session_id, $chatbot_id ) {
-  $cookie_name = ninjaibot_get_session_auth_cookie_name( $chatbot_id );
-  $cookie_value = isset( $_COOKIE[ $cookie_name ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_name ] ) ) : '';
   $expected = ninjaibot_get_session_auth_cookie_value( $session_id, $chatbot_id );
+  if ( '' === $expected ) {
+    return false;
+  }
 
-  return '' !== $cookie_value && '' !== $expected && hash_equals( $expected, $cookie_value );
+  $valid = false;
+  foreach ( ninjaibot_get_session_auth_cookie_signatures( $chatbot_id ) as $signature ) {
+    // No early exit: compare every stored signature in constant time.
+    if ( hash_equals( $expected, $signature ) ) {
+      $valid = true;
+    }
+  }
+
+  return $valid;
+}
+
+/**
+ * Signatures stored in the chatbot session cookie.
+ *
+ * The session ID lives in sessionStorage (one per browser tab) while the cookie
+ * is shared by all tabs, so the cookie keeps the signatures of the most recent
+ * sessions, separated by dots. A cookie written by 1.2.5 or earlier holds a
+ * single signature and is read as a list of one.
+ *
+ * @param int $chatbot_id Chatbot ID.
+ * @return array<int, string> 64-char hex signatures, oldest first.
+ */
+function ninjaibot_get_session_auth_cookie_signatures( $chatbot_id ) {
+  $cookie_name = ninjaibot_get_session_auth_cookie_name( $chatbot_id );
+  $raw         = isset( $_COOKIE[ $cookie_name ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_name ] ) ) : '';
+  if ( '' === $raw ) {
+    return array();
+  }
+
+  $signatures = array();
+  foreach ( explode( '.', $raw ) as $part ) {
+    if ( 1 === preg_match( '/^[a-f0-9]{64}$/', $part ) && ! in_array( $part, $signatures, true ) ) {
+      $signatures[] = $part;
+    }
+  }
+
+  // Never trust more entries than the plugin itself writes.
+  return array_slice( $signatures, -NINJAIBOT_SESSION_AUTH_MAX_SESSIONS );
 }
 
 /**
@@ -125,11 +168,18 @@ function ninjaibot_has_valid_session_auth_cookie( $session_id, $chatbot_id ) {
  */
 function ninjaibot_set_session_auth_cookie( $session_id, $chatbot_id ) {
   $cookie_name = ninjaibot_get_session_auth_cookie_name( $chatbot_id );
-  $cookie_value = ninjaibot_get_session_auth_cookie_value( $session_id, $chatbot_id );
+  $signature   = ninjaibot_get_session_auth_cookie_value( $session_id, $chatbot_id );
 
-  if ( '' === $cookie_value || headers_sent() ) {
+  if ( '' === $signature || headers_sent() ) {
     return;
   }
+
+  // Keep the other tabs' sessions authorized: append this session's signature
+  // to the ones already in the cookie (most recent last, capped).
+  $signatures   = array_values( array_diff( ninjaibot_get_session_auth_cookie_signatures( $chatbot_id ), array( $signature ) ) );
+  $signatures[] = $signature;
+  $signatures   = array_slice( $signatures, -NINJAIBOT_SESSION_AUTH_MAX_SESSIONS );
+  $cookie_value = implode( '.', $signatures );
 
   $cookie_path = defined( 'COOKIEPATH' ) && COOKIEPATH ? COOKIEPATH : '/';
   $cookie_domain = defined( 'COOKIE_DOMAIN' ) ? COOKIE_DOMAIN : '';
@@ -641,15 +691,15 @@ function ninjaibot_runtime_opening_variants( array $messages ) {
  *
  * Single list shared by Settings > API and the setup wizard, so a model
  * update touches one place. Verified against the providers' docs on
- * 2026-09-29; saved selections outside the list are kept by the UIs.
+ * 2026-11-14 (OpenAI pricing page: GPT-6.1, GPT-4o retired 2027-01-14); saved selections outside the list are kept by the UIs.
  *
  * @return array<string, string[]>
  */
 function ninjaibot_get_provider_model_options() {
   $models = array(
-    'openai'    => array( 'gpt-6-astra', 'gpt-6-sol', 'gpt-6-luna', 'gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-4o-mini', 'gpt-4o' ),
-    'mistral'   => array( 'mistral-small-latest', 'mistral-small-2603', 'mistral-medium-3-5', 'mistral-large-latest', 'mistral-large-2512' ),
-    'anthropic' => array( 'claude-haiku-4-5-20251001', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-sonnet-5', 'claude-opus-5', 'claude-fable-5-1', 'claude-sonnet-4-6', 'claude-opus-4-6' ),
+    'openai'    => array( 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.1-sol', 'gpt-6-astra', 'gpt-5.6-luna', 'gpt-5.6-terra', 'gpt-5.6-sol' ),
+    'mistral'   => array( 'mistral-small-latest', 'mistral-small-2603', 'mistral-large-4', 'mistral-large-latest' ),
+    'anthropic' => array( 'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2', 'claude-sonnet-5', 'claude-opus-5', 'claude-sonnet-4-6', 'claude-opus-4-6' ),
     'grok'      => array( 'grok-4.7', 'grok-4.6', 'grok-4.3' ),
   );
 
@@ -676,7 +726,7 @@ function ninjaibot_resolve_llm_runtime_config( $chatbot_context ) {
     $provider = 'openai';
   }
 
-  $model = (string) ninjaibot_get_runtime_api_value( $chatbot_context, 'model', 'custom_ai_chatbot_model', 'gpt-4o-mini' );
+  $model = (string) ninjaibot_get_runtime_api_value( $chatbot_context, 'model', 'custom_ai_chatbot_model', 'gpt-6-luna' );
   if ( 'openai' === $provider ) {
     $model = (string) ninjaibot_get_runtime_api_value( $chatbot_context, 'model_openai', 'custom_ai_chatbot_model_openai', $model );
   } elseif ( 'mistral' === $provider ) {

@@ -482,7 +482,8 @@ class NinjaiBot_KB_Reindex_Queue {
 		// Embedding batches still make several HTTP calls per job: give the
 		// worker headroom beyond the typical 30s max_execution_time.
 		if ( function_exists( 'set_time_limit' ) ) {
-			@set_time_limit( 300 ); // phpcs:ignore
+			// phpcs:ignore
+			@set_time_limit( 300 );
 		}
 
 		// Anti-overlap lock: wp-cron can fire concurrently (system cron plus

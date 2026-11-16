@@ -53,6 +53,7 @@ $labels = array( 1 => __( 'AI connection', 'botshido' ), 2 => __( 'Role and gree
       <select name="copy_from" id="setup-copy"><option value="0"><?php esc_html_e( 'Keep current keys / enter a new key', 'botshido' ); ?></option><?php foreach($bots as $candidate) : if($candidate->get_id()===$id)continue; ?><option value="<?php echo (int)$candidate->get_id(); ?>"><?php echo esc_html($candidate->get_name()); ?></option><?php endforeach; ?></select>
       <label for="setup-key"><?php esc_html_e( 'API key', 'botshido' ); ?></label><input type="password" name="api_key" id="setup-key" value="" autocomplete="new-password">
       <p class="description"><?php esc_html_e( 'Leave blank to keep a saved key or reuse one from the selected chatbot. Server-defined keys take precedence. Keys are never displayed here.', 'botshido' ); ?></p>
+      <p class="description"><?php esc_html_e( 'Do not have an API key yet?', 'botshido' ); ?> <a href="<?php echo esc_url( ninjaibot_docs_url( 'start/api-keys-costs/' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Step-by-step guide: get an API key and understand the costs', 'botshido' ); ?></a></p>
       <details><summary><?php esc_html_e( 'Model (optional)', 'botshido' ); ?></summary>
         <?php
         // Same verified list as Settings > API (no free text: a mistyped
@@ -83,10 +84,12 @@ $labels = array( 1 => __( 'AI connection', 'botshido' ), 2 => __( 'Role and gree
         <p class="description"><?php esc_html_e( 'Sends a short test request to your provider. Its normal API charges apply.', 'botshido' ); ?></p>
       </div>
       <label for="setup-bot-name"><?php esc_html_e( 'Name shown in chat', 'botshido' ); ?></label><input type="text" id="setup-bot-name" name="bot_name" required value="<?php echo esc_attr($ui['bot_name'] ?? $bot->get_name()); ?>">
+      <p class="description"><?php esc_html_e( 'Choose a name that leaves no doubt that this is an AI (for example "Ninji AI" or "Virtual assistant"). A human name without an AI label can make visitors think they are talking to a person.', 'botshido' ); ?></p>
       <label for="setup-prompt"><?php esc_html_e( 'What should your assistant do?', 'botshido' ); ?></label><textarea id="setup-prompt" name="base_prompt" rows="7" required maxlength="8000" placeholder="<?php esc_attr_e( 'Describe its role, preferred language, tone and what it should do when information is missing.', 'botshido' ); ?>"><?php echo esc_textarea( '' !== trim( (string) ( $cfg['base_prompt'] ?? '' ) ) ? $cfg['base_prompt'] : $this->starter_prompt() ); ?></textarea>
       <?php if ( '' === trim( (string) ( $cfg['base_prompt'] ?? '' ) ) ) : ?><p class="description"><?php esc_html_e( 'We have filled in an editable starter prompt. It is saved only when you choose Save and continue.', 'botshido' ); ?></p><?php endif; ?>
       <p class="description"><?php esc_html_e( 'Make it yours: add your business name, what the assistant should help with and your preferred tone. Add factual content in the Knowledge step. Existing instructions, including imported prompts, are kept.', 'botshido' ); ?></p>
       <label for="setup-greeting"><?php esc_html_e( 'First greeting (optional)', 'botshido' ); ?></label><input type="text" id="setup-greeting" name="greeting" value="<?php echo esc_attr($cfg['opening_messages'][0] ?? $ui['opening_message_1'] ?? ''); ?>">
+      <p class="description"><?php esc_html_e( 'State in the first sentence that this is an AI assistant, for example "Hi! I am Ninji, the AI assistant of this website." The AI Disclaimer link in the chat footer is only the detailed version.', 'botshido' ); ?></p>
       <p class="description"><?php esc_html_e( 'You can configure up to three greetings in Appearance. Other saved greetings remain unchanged.', 'botshido' ); ?></p>
     <?php elseif ( 3 === $step ) : ?>
       <h2><?php echo esc_html($labels[3]); ?></h2>

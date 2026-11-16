@@ -206,6 +206,7 @@ class NinjaiBot_Legacy_Admin {
       'custom_ai_chatbot_display_all_posts'             => array( 'bucket' => 'configuration', 'key' => 'display_all_posts' ),
       'custom_ai_chatbot_max_chars'                     => array( 'bucket' => 'configuration', 'key' => 'max_message_length' ), // the key read by chat-ajax and the widget
       'custom_ai_chatbot_base_prompt'                   => array( 'bucket' => 'configuration', 'key' => 'base_prompt' ),
+      'custom_ai_chatbot_custom_intents'                => array( 'bucket' => 'configuration', 'key' => 'intents_text' ),
       'custom_ai_chatbot_temperature'                   => array( 'bucket' => 'configuration', 'key' => 'temperature' ),
       'custom_ai_chatbot_tone_funny_serious'            => array( 'bucket' => 'configuration', 'key' => 'tone_funny_serious' ),
       'custom_ai_chatbot_tone_formal_casual'            => array( 'bucket' => 'configuration', 'key' => 'tone_formal_casual' ),

@@ -4,7 +4,7 @@
  * Plugin Name: Botshido
  * Plugin URI: https://botshido.com
  * Description: AI chatbot for WordPress with knowledge base, analytics and shortcode integration. Bring your own OpenAI, Mistral, Anthropic or Grok key.
- * Version: 1.2.5
+ * Version: 1.2.6
  * Author: Botshido.com
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -60,7 +60,7 @@ if ( file_exists( dirname( __FILE__ ) . '/vendor/freemius/start.php' ) ) {
     botshido_fs();
     do_action( 'botshido_fs_loaded' );
 }
-define( 'NINJAIBOT_VERSION', '1.2.5' );
+define( 'NINJAIBOT_VERSION', '1.2.6' );
 // Database schema version, independent of the plugin version. Bump this (and
 // only this) when shipping a schema change; see NinjaiBot_Plugin::maybe_run_upgrade_routines().
 define( 'NINJAIBOT_DB_VERSION', '1.2.3' );
@@ -110,6 +110,20 @@ if ( !function_exists( 'ninjaibot_get_option_value' ) ) {
             return $default;
         }
         return $value;
+    }
+
+}
+if ( !function_exists( 'ninjaibot_docs_url' ) ) {
+    /**
+     * URL of the online documentation, in the administrator's language when available.
+     *
+     * @param string $path Optional page path below the documentation root, e.g. 'start/api-keys-costs/'.
+     * @return string
+     */
+    function ninjaibot_docs_url(  $path = ''  ) {
+        $locale = ( function_exists( 'determine_locale' ) ? determine_locale() : get_locale() );
+        $base = ( 0 === strpos( (string) $locale, 'it' ) ? 'https://botshido.com/docs/it/' : 'https://botshido.com/docs/' );
+        return $base . ltrim( preg_replace( '#[^a-z0-9/_-]#i', '', (string) $path ), '/' );
     }
 
 }
@@ -165,6 +179,7 @@ require_once NINJAIBOT_PLUGIN_DIR . 'includes/admin/class-ninjaibot-admin-chatbo
 require_once NINJAIBOT_PLUGIN_DIR . 'includes/admin/class-ninjaibot-kb-admin-ajax.php';
 require_once NINJAIBOT_PLUGIN_DIR . 'includes/admin/class-ninjaibot-content-block-admin.php';
 require_once NINJAIBOT_PLUGIN_DIR . 'includes/admin/class-ninjaibot-conversation-admin.php';
+require_once NINJAIBOT_PLUGIN_DIR . 'includes/admin/class-ninjaibot-review-notice.php';
 require_once NINJAIBOT_PLUGIN_DIR . 'includes/admin/class-ninjaibot-settings-admin.php';
 require_once NINJAIBOT_PLUGIN_DIR . 'includes/admin/class-ninjaibot-legacy-admin.php';
 require_once NINJAIBOT_PLUGIN_DIR . 'admin/class-ninjaibot-admin.php';

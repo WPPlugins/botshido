@@ -368,7 +368,7 @@ class NinjaiBot_Admin {
 			<?php elseif ( 'list' === $action ) : ?>
 				<a href="<?php echo esc_url( ninjaibot_pro_upgrade_url() ); ?>" class="page-title-action" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Add New', 'botshido' ); ?><?php echo ninjaibot_pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			<?php endif; ?>
-			<hr class="wp-header-end">
+			<?php // The wp-header-end anchor lives in templates/admin/header.php (a second one would duplicate notices). ?>
 			<?php $this->render_admin_notice(); ?>
 			<?php
 			if ( 'new' === $action && ! $this->chatbot_manager->can_create_chatbot() ) {
@@ -739,8 +739,8 @@ class NinjaiBot_Admin {
 	protected function get_default_api_settings() {
 		return array(
 			'provider'      => 'openai',
-			'model'         => 'gpt-4o-mini',
-			'model_openai'  => 'gpt-4o-mini',
+			'model'         => 'gpt-6-luna',
+			'model_openai'  => 'gpt-6-luna',
 			'model_mistral' => 'mistral-small-latest',
 		);
 	}
