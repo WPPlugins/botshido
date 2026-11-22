@@ -4,12 +4,12 @@
  * Plugin Name: Botshido
  * Plugin URI: https://botshido.com
  * Description: AI chatbot for WordPress with knowledge base, analytics and shortcode integration. Bring your own OpenAI, Mistral, Anthropic or Grok key.
- * Version: 1.2.6
+ * Version: 1.2.7
  * Author: Botshido.com
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires at least: 5.4
- * Requires PHP: 7.0
+ * Requires PHP: 8.1
  * Text Domain: botshido
  * Domain Path: /languages
  *
@@ -60,7 +60,7 @@ if ( file_exists( dirname( __FILE__ ) . '/vendor/freemius/start.php' ) ) {
     botshido_fs();
     do_action( 'botshido_fs_loaded' );
 }
-define( 'NINJAIBOT_VERSION', '1.2.6' );
+define( 'NINJAIBOT_VERSION', '1.2.7' );
 // Database schema version, independent of the plugin version. Bump this (and
 // only this) when shipping a schema change; see NinjaiBot_Plugin::maybe_run_upgrade_routines().
 define( 'NINJAIBOT_DB_VERSION', '1.2.3' );

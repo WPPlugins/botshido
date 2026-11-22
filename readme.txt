@@ -3,8 +3,8 @@ Contributors: algenialab
 Tags: chatbot, ai chatbot, openai, claude, gdpr
 Requires at least: 5.4
 Tested up to: 7.1
-Requires PHP: 7.0
-Stable tag: 1.2.6
+Requires PHP: 8.1
+Stable tag: 1.2.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -189,6 +189,15 @@ You can import a template file (ZIP, with images) in the free plugin. Botshido P
 
 == Changelog ==
 
+= 1.2.7 =
+* Fixed: on sites with a page cache (LiteSpeed, WP Rocket, Cloudflare and similar) the chat could stop working for logged-out visitors once the cached page was more than a day old, answering every message with an error. The widget now fetches a fresh security token when the cached one has expired and retries the request automatically.
+* Usage limits, in Settings → API under "Usage limits (all chatbots)": the daily limit of AI requests for the whole site can now be changed from the panel, which also shows how many requests were used today. Each visitor can send at most 15 messages per minute, 100 per hour and 400 per day by default; the three limits are adjustable, 0 turns a limit off, and administrators are never limited.
+* Email alerts: the site administrator receives an email when 80% of the daily limit is used and when the limit is reached, at most once per level per day. They can be turned off.
+* When the daily limit is reached, the chat shows a message you choose and keeps offering the quick questions linked to a content block, which do not use the AI, together with the button to talk to a person.
+* A chat session now sends one AI request at a time, so repeated clicks or scripts cannot multiply the cost of a single conversation.
+* The panel warns when the site seems to run behind a proxy or CDN without trusted proxy ranges configured, because all visitors could then share the same per-visitor limit.
+* Botshido now requires PHP 8.1 or later. Sites on an older PHP version keep the version they have; WordPress will offer the update once PHP is upgraded.
+
 = 1.2.6 =
 * AI transparency: the chat footer link is now called "AI Disclaimer" and its text starts with an explicit statement that the visitor is talking to an AI; label and text are translatable per chatbot (WPML/Polylang). The bundled chatbots and new chatbots greet with a sentence that says they are an AI assistant, and the admin suggests an unambiguous bot name and warns when no opening message exists.
 * The system prompt now always tells the assistant to state that it is an AI when asked whether it is a human; this instruction cannot be removed from the base prompt.
@@ -205,6 +214,9 @@ You can import a template file (ZIP, with images) in the free plugin. Botshido P
 * First public release.
 
 == Upgrade Notice ==
+
+= 1.2.7 =
+Fixes the chat not answering logged-out visitors on sites with a page cache, and adds usage limits with email alerts to keep AI costs under control. Requires PHP 8.1 or later.
 
 = 1.2.6 =
 Clearer AI disclosure in the chat, current OpenAI, Claude and Mistral models, and a fix for chats locking up when open in two tabs. Chatbots still using GPT-4o switch automatically when OpenAI retires it.

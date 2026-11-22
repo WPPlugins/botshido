@@ -133,7 +133,91 @@ class NinjaiBot_LLM_Service {
       ninjaibot_debug_log( 'daily LLM request budget (' . $budget . ') exhausted; chat requests are rejected until midnight UTC. Raise the ninjaibot_llm_daily_budget option/filter if this is legitimate traffic.' );
     }
 
+    self::maybe_send_budget_alert( $count, $budget );
+
     return $count > $budget;
+  }
+
+  /**
+   * Today's counted AI requests (site-wide), for the settings screen.
+   *
+   * @return int
+   */
+  public static function get_daily_request_count() {
+    $slug = 'ninjaibot_rl_llm_global_' . gmdate( 'Ymd' );
+    wp_cache_delete( $slug, 'options' );
+
+    return (int) get_option( $slug, 0 );
+  }
+
+  /**
+   * Email the administrator once a day when usage reaches 80% and 100%.
+   *
+   * Each level is claimed with an atomic INSERT IGNORE flag (ninjaibot_rl_
+   * prefix + _exp marker, so the daily sweep removes it), so concurrent
+   * requests send one email per level and day, also when the cap is changed
+   * during the day.
+   *
+   * @param int $count  Requests counted today, including the current one.
+   * @param int $budget Daily cap.
+   * @return void
+   */
+  private static function maybe_send_budget_alert( $count, $budget ) {
+    if ( $budget <= 0 || ! (int) get_option( 'ninjaibot_budget_alerts_enabled', 1 ) ) {
+      return;
+    }
+
+    if ( $count > $budget ) {
+      $level = 100;
+    } elseif ( $count >= (int) ceil( $budget * 0.8 ) ) {
+      $level = 80;
+    } else {
+      return;
+    }
+
+    global $wpdb;
+    $flag    = 'ninjaibot_rl_budget_alert_' . $level . '_' . gmdate( 'Ymd' );
+    $claimed = $wpdb->query(
+      $wpdb->prepare(
+        "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, '1', 'no')",
+        $flag
+      )
+    );
+    if ( 1 !== (int) $claimed ) {
+      return;
+    }
+    add_option( $flag . '_exp', (string) ( ( (int) floor( time() / DAY_IN_SECONDS ) + 1 ) * DAY_IN_SECONDS ), '', 'no' );
+
+    $recipient = (string) apply_filters( 'ninjaibot_budget_alert_recipient', (string) get_option( 'admin_email' ) );
+    if ( '' === $recipient || ! is_email( $recipient ) ) {
+      return;
+    }
+
+    $site     = wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES );
+    $settings = admin_url( 'admin.php?page=botshido' );
+
+    if ( 100 === $level ) {
+      /* translators: %s: site name. */
+      $subject = sprintf( __( '[%s] Botshido: daily AI limit reached', 'botshido' ), $site );
+      $body    = sprintf(
+        /* translators: 1: daily request limit, 2: settings URL. */
+        __( "The chatbot has used all %1\$d AI requests allowed today. Until midnight UTC visitors see the \"limit reached\" message, the quick answers linked to content blocks and the contact options; the AI is not called.\n\nIf this is legitimate traffic, raise the daily limit in Settings → API: %2\$s\n\nIf you did not expect this traffic, check the conversations and consider lowering the per-visitor limits. Also set a spending limit in your AI provider's account: it is the only cap that covers every use of your API key.", 'botshido' ),
+        $budget,
+        $settings
+      );
+    } else {
+      /* translators: %s: site name. */
+      $subject = sprintf( __( '[%s] Botshido: 80%% of the daily AI limit used', 'botshido' ), $site );
+      $body    = sprintf(
+        /* translators: 1: requests used today, 2: daily request limit, 3: settings URL. */
+        __( "The chatbot has used %1\$d of the %2\$d AI requests allowed today. When the limit is reached the AI stops answering until midnight UTC.\n\nYou can change the daily limit and the per-visitor limits in Settings → API: %3\$s", 'botshido' ),
+        $count,
+        $budget,
+        $settings
+      );
+    }
+
+    wp_mail( $recipient, $subject, $body );
   }
 
   /**

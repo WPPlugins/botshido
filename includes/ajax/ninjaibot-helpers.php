@@ -290,6 +290,149 @@ function ninjaibot_is_rate_limited( $bucket, $max, $window ) {
 }
 
 /**
+ * Per-visitor (per-IP) limits for AI chat requests, one entry per window.
+ *
+ * Configurable in Settings → API (0 disables a window) and through the
+ * `ninjaibot_chat_rate_limits` filter. Defaults are deliberately generous:
+ * offices, schools and mobile carriers put many people behind one address.
+ *
+ * @return array<string, array{0:int, 1:int}> window => array( max, seconds ).
+ */
+function ninjaibot_get_chat_rate_limits() {
+  $limits = array(
+    'minute' => array( absint( get_option( 'ninjaibot_rate_limit_minute', 15 ) ), MINUTE_IN_SECONDS ),
+    'hour'   => array( absint( get_option( 'ninjaibot_rate_limit_hour', 100 ) ), HOUR_IN_SECONDS ),
+    'day'    => array( absint( get_option( 'ninjaibot_rate_limit_day', 400 ) ), DAY_IN_SECONDS ),
+  );
+
+  return (array) apply_filters( 'ninjaibot_chat_rate_limits', $limits );
+}
+
+/**
+ * Whether the current visitor exceeded one of the AI chat windows.
+ *
+ * Administrators are never limited (testing must not lock the owner out).
+ * Windows are checked shortest first; a blocked request stops at the first
+ * exceeded window, so it does not also count against the longer ones.
+ *
+ * @return bool True when the request must be rejected.
+ */
+function ninjaibot_chat_rate_limit_exceeded() {
+  if ( current_user_can( 'manage_options' ) ) {
+    return false;
+  }
+
+  foreach ( ninjaibot_get_chat_rate_limits() as $window => $limit ) {
+    $max     = isset( $limit[0] ) ? (int) $limit[0] : 0;
+    $seconds = isset( $limit[1] ) ? (int) $limit[1] : 0;
+    if ( $max <= 0 || $seconds <= 0 ) {
+      continue;
+    }
+    if ( ninjaibot_is_rate_limited( 'chat_response_' . sanitize_key( (string) $window ), $max, $seconds ) ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Allow a single AI request at a time per chat session.
+ *
+ * The widget already disables input while waiting; this stops scripted
+ * parallel requests on one session. The lock is an atomic INSERT IGNORE row
+ * (add_option() is not atomic) released on shutdown, so every exit path
+ * (wp_send_json, wp_die, fatal errors) frees it. A lock left behind by a
+ * killed process expires after the request deadline and is taken over.
+ * The ninjaibot_rl_ prefix lets the daily rate-limit sweep and uninstall
+ * remove leftovers.
+ *
+ * @param string $session_id Session ID.
+ * @param int    $chatbot_id Chatbot ID.
+ * @return bool True when the lock was acquired.
+ */
+function ninjaibot_acquire_chat_session_lock( $session_id, $chatbot_id ) {
+  global $wpdb;
+
+  $name    = 'ninjaibot_rl_lock_' . md5( absint( $chatbot_id ) . '|' . (string) $session_id );
+  $ttl     = (int) apply_filters( 'ninjaibot_chat_session_lock_ttl', 150 );
+  $now     = time();
+  $expires = (string) ( $now + max( 30, $ttl ) );
+
+  $inserted = $wpdb->query(
+    $wpdb->prepare(
+      "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
+      $name,
+      $expires
+    )
+  );
+
+  if ( 1 !== (int) $inserted ) {
+    // Held by another request: take it over only when it has expired, with a
+    // compare-and-set so two late requests cannot both win.
+    $current = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) );
+    if ( null === $current || (int) $current > $now ) {
+      return false;
+    }
+    $taken = $wpdb->query(
+      $wpdb->prepare(
+        "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s",
+        $expires,
+        $name,
+        (string) $current
+      )
+    );
+    if ( 1 !== (int) $taken ) {
+      return false;
+    }
+  }
+
+  wp_cache_delete( $name, 'options' );
+  register_shutdown_function(
+    static function () use ( $name, $expires ) {
+      global $wpdb;
+      // Delete only our own lock (a stale take-over sets a different value).
+      $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s", $name, $expires ) );
+    }
+  );
+
+  return true;
+}
+
+/**
+ * Message shown to visitors when the site-wide daily AI budget is used up.
+ *
+ * @return string
+ */
+function ninjaibot_get_budget_exhausted_message() {
+  $message = trim( (string) get_option( 'ninjaibot_budget_exhausted_message', '' ) );
+  if ( '' === $message ) {
+    $message = __( 'Our AI assistant is unavailable right now. Please try again later or contact us directly.', 'botshido' );
+  }
+
+  return (string) apply_filters( 'ninjaibot_budget_exhausted_message', $message );
+}
+
+/**
+ * Stop the request because the daily AI budget is exhausted.
+ *
+ * The flag lets the widget switch to reduced mode (predefined answers and
+ * contacts only) instead of showing a generic error.
+ *
+ * @return void
+ */
+function ninjaibot_send_budget_exhausted_error() {
+  wp_send_json_error(
+    array(
+      'message'          => ninjaibot_get_budget_exhausted_message(),
+      'budget_exhausted' => true,
+    ),
+    503
+  );
+  wp_die();
+}
+
+/**
  * Validate webhook URLs against an explicit allowlist to prevent SSRF.
  *
  * The previous implementation resolved hostnames with gethostbynamel() and

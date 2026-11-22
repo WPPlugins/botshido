@@ -224,6 +224,75 @@ if ( '' !== $embedding_configuration_warning ) : ?>
         </td>
       </tr>
 
+      <?php
+      // --- Usage limits (site-wide, all chatbots) ---
+      $ninjaibot_daily_budget = (int) get_option( 'ninjaibot_llm_daily_budget', 5000 );
+      $ninjaibot_daily_count  = class_exists( 'NinjaiBot_LLM_Service' ) ? NinjaiBot_LLM_Service::get_daily_request_count() : 0;
+      $ninjaibot_rl_minute    = (int) get_option( 'ninjaibot_rate_limit_minute', 15 );
+      $ninjaibot_rl_hour      = (int) get_option( 'ninjaibot_rate_limit_hour', 100 );
+      $ninjaibot_rl_day       = (int) get_option( 'ninjaibot_rate_limit_day', 400 );
+      $ninjaibot_alerts       = (int) get_option( 'ninjaibot_budget_alerts_enabled', 1 );
+      $ninjaibot_exhausted    = (string) get_option( 'ninjaibot_budget_exhausted_message', '' );
+      // Behind a CDN/reverse proxy every visitor arrives from the proxy address
+      // unless trusted proxies are declared: they would all share one limit.
+      $ninjaibot_behind_proxy = ( ! empty( $_SERVER['HTTP_CF_CONNECTING_IP'] ) || ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) || ! empty( $_SERVER['HTTP_X_REAL_IP'] ) )
+        && empty( apply_filters( 'ninjaibot_trusted_proxy_ranges', array() ) );
+      ?>
+      <tr class="ninjaibot-section-title"><td colspan="2"><?php esc_html_e( 'Usage limits (all chatbots)', 'botshido' ); ?></td></tr>
+      <tr valign="top">
+        <td colspan="2">
+          <p class="description"><?php esc_html_e( 'These limits protect your API credit from abuse. They apply to the whole site and do not limit logged-in administrators. For a real spending cap, also set a monthly limit in your AI provider\'s account: Botshido only sees the requests that go through the plugin.', 'botshido' ); ?></p>
+          <?php if ( $ninjaibot_behind_proxy ) : ?>
+            <div class="notice notice-warning inline" role="status"><p>
+              <?php esc_html_e( 'Your site seems to be behind a proxy or CDN (for example Cloudflare), but no trusted proxy is configured. Botshido may see the proxy address instead of each visitor\'s address, so all visitors could share the same per-visitor limit. Declare your proxy ranges with the ninjaibot_trusted_proxy_ranges filter, or set the per-visitor limits to 0.', 'botshido' ); ?>
+            </p></div>
+          <?php endif; ?>
+        </td>
+      </tr>
+      <tr valign="top">
+        <th scope="row"><label for="ninjaibot_llm_daily_budget"><?php esc_html_e( 'Daily AI request limit', 'botshido' ); ?></label></th>
+        <td>
+          <input type="number" min="0" step="1" class="small-text" id="ninjaibot_llm_daily_budget" name="ninjaibot_llm_daily_budget" value="<?php echo esc_attr( (string) $ninjaibot_daily_budget ); ?>" />
+          <p class="description">
+            <?php
+            if ( $ninjaibot_daily_budget > 0 ) {
+              /* translators: 1: requests used today, 2: daily limit. */
+              echo esc_html( sprintf( __( 'Used today: %1$d of %2$d. The counter resets at midnight UTC.', 'botshido' ), $ninjaibot_daily_count, $ninjaibot_daily_budget ) );
+            } else {
+              /* translators: %d: requests used today. */
+              echo esc_html( sprintf( __( 'No daily limit (0). Used today: %d.', 'botshido' ), $ninjaibot_daily_count ) );
+            }
+            ?>
+            <br /><?php esc_html_e( 'Maximum AI answers per day for the whole site. The cost of each answer depends on the model and on its length. 0 = no limit (not recommended).', 'botshido' ); ?>
+          </p>
+        </td>
+      </tr>
+      <tr valign="top">
+        <th scope="row"><?php esc_html_e( 'Per-visitor limits', 'botshido' ); ?></th>
+        <td>
+          <fieldset>
+            <label><input type="number" min="0" step="1" class="small-text" name="ninjaibot_rate_limit_minute" value="<?php echo esc_attr( (string) $ninjaibot_rl_minute ); ?>" /> <?php esc_html_e( 'messages per minute', 'botshido' ); ?></label><br />
+            <label><input type="number" min="0" step="1" class="small-text" name="ninjaibot_rate_limit_hour" value="<?php echo esc_attr( (string) $ninjaibot_rl_hour ); ?>" /> <?php esc_html_e( 'messages per hour', 'botshido' ); ?></label><br />
+            <label><input type="number" min="0" step="1" class="small-text" name="ninjaibot_rate_limit_day" value="<?php echo esc_attr( (string) $ninjaibot_rl_day ); ?>" /> <?php esc_html_e( 'messages per day', 'botshido' ); ?></label>
+          </fieldset>
+          <p class="description"><?php esc_html_e( 'Counted per IP address, so a single visitor cannot use up the daily limit. Offices, schools and mobile networks can put many people behind one address: keep these values generous. 0 = no limit for that period.', 'botshido' ); ?></p>
+        </td>
+      </tr>
+      <tr valign="top">
+        <th scope="row"><?php esc_html_e( 'Email alerts', 'botshido' ); ?></th>
+        <td>
+          <input type="hidden" name="ninjaibot_budget_alerts_enabled" value="0" />
+          <label><input type="checkbox" name="ninjaibot_budget_alerts_enabled" value="1" <?php checked( 1, $ninjaibot_alerts ); ?> /> <?php esc_html_e( 'Email the site administrator when usage reaches 80% and when the daily limit is reached', 'botshido' ); ?></label>
+        </td>
+      </tr>
+      <tr valign="top">
+        <th scope="row"><label for="ninjaibot_budget_exhausted_message"><?php esc_html_e( 'Message when the limit is reached', 'botshido' ); ?></label></th>
+        <td>
+          <textarea id="ninjaibot_budget_exhausted_message" name="ninjaibot_budget_exhausted_message" rows="3" class="large-text" placeholder="<?php echo esc_attr( __( 'Our AI assistant is unavailable right now. Please try again later or contact us directly.', 'botshido' ) ); ?>"><?php echo esc_textarea( $ninjaibot_exhausted ); ?></textarea>
+          <p class="description"><?php esc_html_e( 'Shown in the chat instead of an AI answer. Add how to reach you (email, phone). Quick questions linked to a content block keep working, because they do not use the AI.', 'botshido' ); ?></p>
+        </td>
+      </tr>
+
       <!-- Button to reset sessions
       <tr valign="top">
         <th scope="row"><?php esc_html_e( 'Reset Sessions and Conversation Log', 'botshido' ); ?></th>

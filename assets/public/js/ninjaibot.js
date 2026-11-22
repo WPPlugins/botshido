@@ -25,6 +25,87 @@
     disclaimer_text: 'You are interacting with an AI system, not a human. It can make mistakes: verify important information independently.'
   };
 
+  // --- Nonce recovery -------------------------------------------------------
+  // Page caches serve logged-out visitors HTML that can be days old, while a
+  // WordPress nonce lives at most 24 hours. check_ajax_referer() then answers
+  // "-1" with HTTP 403 and every chat request fails. On that exact answer the
+  // widget asks the server for a fresh nonce (uncached endpoint) and repeats
+  // the request once. The fresh nonce is shared by all instances on the page.
+  var latestNonce = '';
+  var nonceRefreshRequest = null;
+
+  function isNonceFailure(xhr) {
+    return !!xhr && xhr.status === 403 && $.trim(String(xhr.responseText || '')) === '-1';
+  }
+
+  function withNonce(data, nonce) {
+    if ($.isArray(data)) {
+      var list = $.grep(data, function (field) { return !field || field.name !== 'nonce'; });
+      list.push({ name: 'nonce', value: nonce });
+      return list;
+    }
+    return $.extend({}, data, { nonce: nonce });
+  }
+
+  function refreshNonce(ajaxUrl) {
+    // Concurrent failures share one refresh request.
+    var request = nonceRefreshRequest;
+    if (!request) {
+      request = nonceRefreshRequest = $.ajax({
+        url: ajaxUrl,
+        method: 'POST',
+        dataType: 'json',
+        data: { action: 'ninjaibot_refresh_nonce' }
+      }).then(function (response) {
+        if (response && response.success && response.data && response.data.nonce) {
+          latestNonce = String(response.data.nonce);
+          return latestNonce;
+        }
+        return $.Deferred().reject().promise();
+      });
+      request.always(function () {
+        nonceRefreshRequest = null;
+      });
+    }
+    return request;
+  }
+
+  // Drop-in for $.ajax() on the plugin's own endpoints. Callers keep using
+  // .done/.fail/.always; a nonce failure reaches .fail only when the refresh
+  // itself fails, and then with the original xhr.
+  function nonceAjax(config, settings) {
+    var deferred = $.Deferred();
+    var request = $.extend({ url: config.ajax_url, method: 'POST' }, settings);
+    if (latestNonce) {
+      config.nonce = latestNonce;
+      request.data = withNonce(request.data, latestNonce);
+    }
+
+    $.ajax(request).done(function () {
+      deferred.resolveWith(this, arguments);
+    }).fail(function (xhr) {
+      var failArgs = arguments;
+      var failContext = this;
+      if (!isNonceFailure(xhr)) {
+        deferred.rejectWith(failContext, failArgs);
+        return;
+      }
+      refreshNonce(request.url).done(function (nonce) {
+        config.nonce = nonce;
+        request.data = withNonce(request.data, nonce);
+        $.ajax(request).done(function () {
+          deferred.resolveWith(this, arguments);
+        }).fail(function () {
+          deferred.rejectWith(this, arguments);
+        });
+      }).fail(function () {
+        deferred.rejectWith(failContext, failArgs);
+      });
+    });
+
+    return deferred.promise();
+  }
+
   function escapeMarkup(value) {
     return String(value || '')
       .replace(/&/g, '&amp;')
@@ -454,7 +535,7 @@
         $.extend(data, extra);
       }
 
-      $.post(config.ajax_url, data);
+      nonceAjax(config, { data: data });
       return true;
     }
 
@@ -688,7 +769,7 @@
         return;
       }
 
-      var questions = $.isArray(config.quick_questions) ? config.quick_questions : [];
+      var questions = getAvailableQuickQuestions();
       var $label = getEl('ninjaibot-quick-questions-label');
       var $list = getEl('ninjaibot-quick-questions-list');
 
@@ -1080,7 +1161,7 @@
       pendingHistoryRequestId += 1;
       requestToken = pendingHistoryRequestId;
 
-      $.ajax({
+      nonceAjax(config, {
         url: config.ajax_url,
         method: 'POST',
         dataType: 'json',
@@ -1365,7 +1446,7 @@
 
     function fetchBlockHtml(blockId, delayMs) {
       var requestChatbotId = parseInt(config.chatbot_id || 0, 10);
-      $.ajax({
+      nonceAjax(config, {
         url: config.ajax_url,
         method: 'POST',
         dataType: 'json',
@@ -1415,12 +1496,31 @@
     // questions or the handoff button. Shared by typed messages and by quick
     // questions linked to a block/flow, which hide the bar while loading.
     function restoreQuickQuestionsBar() {
-      var hasQuickQuestions = $.isArray(config.quick_questions) ? config.quick_questions.length : 0;
+      var hasQuickQuestions = getAvailableQuickQuestions().length;
       var hasHandoffButton  = !!getHandoffConfig() && !handoffActive;
       if (getEl('ninjaibot-quick-questions-bar').length && (hasQuickQuestions || hasHandoffButton)) {
+        // Reduced mode: open the list, it is what the visitor can still use.
+        if (aiPaused) {
+          getEl('ninjaibot-quick-questions-bar').show().attr('aria-expanded', 'true');
+          getEl('ninjaibot-quick-questions-list').show();
+          return;
+        }
         getEl('ninjaibot-quick-questions-bar').show().attr('aria-expanded', 'false');
         getEl('ninjaibot-quick-questions-list').hide();
       }
+    }
+
+    // Quick questions the visitor can use now. In reduced mode (daily AI
+    // budget used up) only those answered by a content block remain: the
+    // others would be sent to the AI.
+    function getAvailableQuickQuestions() {
+      var questions = $.isArray(config.quick_questions) ? config.quick_questions : [];
+      if (!aiPaused) {
+        return questions;
+      }
+      return $.grep(questions, function (question) {
+        return !!(question && typeof question === 'object' && question.block_id);
+      });
     }
 
     function triggerBlockFromQuickQuestion(blockId, questionText) {
@@ -1429,7 +1529,7 @@
       conversation.push({ role: 'user', content: questionText });
       addMessage('user', config.user_name, config.user_avatar, questionText, false);
       getEl('ninjaibot-quick-questions-bar').hide();
-      $.ajax({
+      nonceAjax(config, {
         url: config.ajax_url,
         method: 'POST',
         dataType: 'json',
@@ -1515,14 +1615,14 @@
       // If an operator handoff is active, store the message for the operator
       // and skip the AI entirely.
       if (handoffActive) {
-        $.post(config.ajax_url, {
+        nonceAjax(config, { data: {
           action:     'ninjaibot_user_handoff_message',
           nonce:      config.nonce,
           session_id: sessionId,
           chatbot_id: config.chatbot_id,
           message:    userInput,
           gdpr_consent: getGdprConsentValue()
-        });
+        } });
         getEl('ninjaibot-user-input').prop('disabled', false);
         getEl('ninjaibot-send-button').prop('disabled', false);
         getEl('ninjaibot-user-input').trigger('focus');
@@ -1548,7 +1648,7 @@
       pendingChatRequestId += 1;
       requestToken = pendingChatRequestId;
 
-      $.ajax({
+      nonceAjax(config, {
         url: config.ajax_url,
         method: 'POST',
         dataType: 'json',
@@ -1636,6 +1736,12 @@
         if (textStatus === 'timeout') {
           message = strings.request_timeout || strings.error_occurred;
         }
+        // Daily AI budget used up: switch to reduced mode (block-backed quick
+        // questions and contacts only) until the page is reloaded.
+        if (data && data.budget_exhausted) {
+          aiPaused = true;
+          rebuildQuickQuestions();
+        }
         addMessage('assistant', config.bot_name, config.bot_avatar, message, false);
       }).always(function () {
         if (requestToken !== pendingChatRequestId || requestChatbotId !== parseInt(config.chatbot_id || 0, 10)) {
@@ -1669,7 +1775,7 @@
       $form.find('.ninjaibot-lead-feedback').remove();
       $submitButton.prop('disabled', true);
 
-      $.ajax({
+      nonceAjax(config, {
         url: config.ajax_url,
         method: 'POST',
         dataType: 'json',
@@ -1873,6 +1979,7 @@
      * ============================================================== */
 
     var handoffActive            = false; // True after user has clicked the button.
+    var aiPaused                 = false; // True once the server reports the daily AI budget is used up.
     var handoffOpCount           = 0;     // Number of operator messages already shown.
     var handoffPollTimer         = null;
     var handoffStartedAt         = 0;     // Timestamp (ms) when handoff was activated.
@@ -1963,13 +2070,13 @@
       scrollToBottom();
       saveChatHistory();
 
-      $.post(config.ajax_url, {
+      nonceAjax(config, { data: {
         action:     'ninjaibot_request_handoff',
         nonce:      config.nonce,
         session_id: sessionId,
         chatbot_id: config.chatbot_id,
         gdpr_consent: getGdprConsentValue()
-      }, function (resp) {
+      } }).done(function (resp) {
         if (!resp || !resp.success) {
           // Re-enable button on error.
           $btn.removeClass('is-requested');
@@ -2017,14 +2124,14 @@
 
     function pollHandoffReplies() {
       if (!handoffActive) { stopHandoffPolling(); return; }
-      $.post(config.ajax_url, {
+      nonceAjax(config, { data: {
         action:      'ninjaibot_check_human_reply',
         nonce:       config.nonce,
         session_id:  sessionId,
         chatbot_id:  config.chatbot_id,
         known_count: handoffOpCount,
         gdpr_consent: getGdprConsentValue()
-      }, function (resp) {
+      } }).done(function (resp) {
         if (!resp || !resp.success) { return; }
         var data = resp.data;
 

@@ -2,7 +2,7 @@
 msgid ""
 msgstr "Project-Id-Version: Botshido 1.2.2\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-09-09 00:00+0200\nPO-Revision-Date: 2026-09-09 00:00+0200\nLast-Translator: Botshido\nLanguage-Team: \nLanguage: \nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\nX-Domain: botshido\n"
 
-#: includes/llm/class-ninjaibot-llm-service.php:179
+#: includes/llm/class-ninjaibot-llm-service.php:263
 #, php-format
 msgid "%1$s request failed (HTTP %2$d)."
 msgstr ""
@@ -83,7 +83,7 @@ msgstr ""
 msgid "(empty)"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-conversation-admin.php:973
+#: includes/admin/class-ninjaibot-conversation-admin.php:976
 msgid "(not available)"
 msgstr ""
 
@@ -119,7 +119,7 @@ msgstr ""
 msgid "A valid session is required to start this guided flow."
 msgstr ""
 
-#: includes/ajax/ninjaibot-chat-ajax.php:262
+#: includes/ajax/ninjaibot-chat-ajax.php:293
 msgid "A valid user message is required."
 msgstr ""
 
@@ -231,7 +231,7 @@ msgstr ""
 msgid "All chatbots"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-conversation-admin.php:435 includes/admin/class-ninjaibot-conversation-admin.php:800
+#: includes/admin/class-ninjaibot-conversation-admin.php:437 includes/admin/class-ninjaibot-conversation-admin.php:803
 msgid "All events"
 msgstr ""
 
@@ -352,7 +352,7 @@ msgstr ""
 msgid "Applying a template changes the selected chatbot, including when it is already public. You can undo the last application."
 msgstr ""
 
-#: admin/class-ninjaibot-admin.php:500 admin/class-ninjaibot-admin.php:589 templates/admin/header.php:126
+#: admin/class-ninjaibot-admin.php:500 admin/class-ninjaibot-admin.php:589 templates/admin/header.php:128
 msgid "Archived"
 msgstr ""
 
@@ -360,15 +360,15 @@ msgstr ""
 msgid "Are you sure you want to delete this block?"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:74
+#: templates/admin/tabs/base-prompt.php:80
 msgid "Attitude:"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-settings-admin.php:486
+#: includes/admin/class-ninjaibot-settings-admin.php:493
 msgid "Authentication succeeded. Model generation has not been tested."
 msgstr ""
 
-#: includes/admin/class-ninjaibot-settings-admin.php:485
+#: includes/admin/class-ninjaibot-settings-admin.php:492
 msgid "Authentication succeeded. Model generation has not been tested. Remember to save your settings."
 msgstr ""
 
@@ -412,7 +412,7 @@ msgstr ""
 msgid "Back to the list"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:72 templates/admin/tabs/base-prompt.php:73 templates/admin/tabs/base-prompt.php:74 templates/admin/tabs/base-prompt.php:75
+#: templates/admin/tabs/base-prompt.php:78 templates/admin/tabs/base-prompt.php:79 templates/admin/tabs/base-prompt.php:80 templates/admin/tabs/base-prompt.php:81
 msgid "Balanced"
 msgstr ""
 
@@ -432,7 +432,7 @@ msgstr ""
 msgid "Base Prompt (System Prompt)"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-settings-admin.php:308
+#: includes/admin/class-ninjaibot-settings-admin.php:315
 #, php-format
 msgid "Base Prompt exceeds the %d-character limit. This field is sent on every request — keep it concise."
 msgstr ""
@@ -473,7 +473,7 @@ msgstr ""
 msgid "Booking"
 msgstr ""
 
-#: admin/class-ninjaibot-admin.php:756 includes/admin/class-ninjaibot-conversation-admin.php:384 includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:410 includes/i18n/ninjaibot-i18n.php:14 public/class-ninjaibot-frontend-script-loader.php:419 public/views/chatbot-template.php:47 templates/admin/tabs/personalizzazione-grafica.php:214 templates/admin/tabs/personalizzazione-grafica.php:494
+#: admin/class-ninjaibot-admin.php:756 includes/admin/class-ninjaibot-conversation-admin.php:385 includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:410 includes/i18n/ninjaibot-i18n.php:14 public/class-ninjaibot-frontend-script-loader.php:419 public/views/chatbot-template.php:47 templates/admin/tabs/personalizzazione-grafica.php:214 templates/admin/tabs/personalizzazione-grafica.php:494
 msgid "Bot"
 msgstr ""
 
@@ -533,7 +533,7 @@ msgstr ""
 msgid "Botshido Conversations"
 msgstr ""
 
-#: templates/admin/header.php:56
+#: templates/admin/header.php:58
 msgid "Botshido Logo"
 msgstr ""
 
@@ -545,12 +545,12 @@ msgstr ""
 msgid "Botshido can store chatbot conversations, session identifiers, and usage analytics to provide chat responses and measure feature usage."
 msgstr ""
 
-#: includes/admin/class-ninjaibot-review-notice.php:147
+#: includes/admin/class-ninjaibot-review-notice.php:149
 #, php-format
 msgid "Botshido has handled %s conversations on this site. If it is useful to you, a review on WordPress.org helps other site owners find it. If something does not work as expected, the support forum is the best place to tell us."
 msgstr ""
 
-#: templates/admin/header.php:86
+#: templates/admin/header.php:88
 msgid "Botshido sections"
 msgstr ""
 
@@ -612,7 +612,7 @@ msgstr ""
 msgid "Cannot export image %s. Select a PNG, JPEG or WebP from this site's Media Library (maximum 3 MB)."
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:50 templates/admin/tabs/base-prompt.php:73
+#: templates/admin/tabs/base-prompt.php:56 templates/admin/tabs/base-prompt.php:79
 msgid "Casual"
 msgstr ""
 
@@ -644,7 +644,7 @@ msgstr ""
 msgid "Chat messages"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-conversation-admin.php:438 includes/admin/class-ninjaibot-conversation-admin.php:803
+#: includes/admin/class-ninjaibot-conversation-admin.php:440 includes/admin/class-ninjaibot-conversation-admin.php:806
 msgid "Chat open"
 msgstr ""
 
@@ -716,7 +716,7 @@ msgstr ""
 msgid "Chatbot templates"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:33
+#: templates/admin/tabs/base-prompt.php:39
 msgid "Chatbot's Tone of Voice"
 msgstr ""
 
@@ -749,11 +749,11 @@ msgstr ""
 msgid "Check out this amazing video!"
 msgstr ""
 
-#: includes/llm/class-ninjaibot-llm-service.php:183
+#: includes/llm/class-ninjaibot-llm-service.php:267
 msgid "Check that the selected model is available to your account."
 msgstr ""
 
-#: includes/llm/class-ninjaibot-llm-service.php:181
+#: includes/llm/class-ninjaibot-llm-service.php:265
 msgid "Check the API key and its permissions."
 msgstr ""
 
@@ -847,7 +847,7 @@ msgstr ""
 msgid "Clear, practical answers for customer assistance."
 msgstr ""
 
-#: templates/admin/tabs/impostazioni-api.php:232
+#: templates/admin/tabs/impostazioni-api.php:301
 msgid "Click to reset all sessions and start new conversations."
 msgstr ""
 
@@ -912,7 +912,7 @@ msgstr ""
 msgid "Connecting Message"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-settings-admin.php:477
+#: includes/admin/class-ninjaibot-settings-admin.php:484
 #, php-format
 msgid "Connection failed: %s"
 msgstr ""
@@ -981,7 +981,7 @@ msgstr ""
 msgid "Conversation Details"
 msgstr ""
 
-#: includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:59 includes/ajax/ninjaibot-chat-ajax.php:196 includes/ajax/ninjaibot-chat-ajax.php:280 includes/ajax/ninjaibot-content-blocks-ajax.php:78
+#: includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:59 includes/ajax/ninjaibot-chat-ajax.php:226 includes/ajax/ninjaibot-chat-ajax.php:311 includes/ajax/ninjaibot-content-blocks-ajax.php:78
 msgid "Conversation access denied for this browser session."
 msgstr ""
 
@@ -993,7 +993,7 @@ msgstr ""
 msgid "Conversation marked as resolved."
 msgstr ""
 
-#: includes/admin/class-ninjaibot-conversation-admin.php:365
+#: includes/admin/class-ninjaibot-conversation-admin.php:366
 msgid "Conversation not found."
 msgstr ""
 
@@ -1005,7 +1005,7 @@ msgstr ""
 msgid "Conversations Started"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-conversation-admin.php:330
+#: includes/admin/class-ninjaibot-conversation-admin.php:331
 msgid "Conversations deleted."
 msgstr ""
 
@@ -1065,6 +1065,10 @@ msgstr ""
 msgid "Counted as unique visitor sessions, not raw events. Impressions: sessions that saw the message in the teaser bubble. Opens: of those, sessions that then opened the chat, so the open rate never exceeds 100%. Leads: sessions with this message that sent a contact form. Global Metrics above show raw event totals instead."
 msgstr ""
 
+#: templates/admin/tabs/impostazioni-api.php:278
+msgid "Counted per IP address, so a single visitor cannot use up the daily limit. Offices, schools and mobile networks can put many people behind one address: keep these values generous. 0 = no limit for that period."
+msgstr ""
+
 #: templates/admin/analytics-page.php:195
 msgid "Counts are raw events. Rates are computed on visitor sessions: for example, the open rate is the share of sessions that saw the teaser and then opened the chat."
 msgstr ""
@@ -1117,7 +1121,11 @@ msgstr ""
 msgid "Customer support"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-conversation-admin.php:330
+#: templates/admin/tabs/impostazioni-api.php:253
+msgid "Daily AI request limit"
+msgstr ""
+
+#: includes/admin/class-ninjaibot-conversation-admin.php:331
 msgid "Database error while deleting conversations."
 msgstr ""
 
@@ -1185,7 +1193,7 @@ msgstr ""
 msgid "Disabled"
 msgstr ""
 
-#: includes/ajax/ninjaibot-helpers.php:1003
+#: includes/ajax/ninjaibot-helpers.php:1196
 msgid "Discover Botshido Pro"
 msgstr ""
 
@@ -1213,7 +1221,7 @@ msgstr ""
 msgid "Display the Botshido logo in the footer area."
 msgstr ""
 
-#: includes/admin/class-ninjaibot-review-notice.php:157
+#: includes/admin/class-ninjaibot-review-notice.php:159
 msgid "Do not ask again"
 msgstr ""
 
@@ -1253,12 +1261,20 @@ msgstr ""
 msgid "Edit Structure"
 msgstr ""
 
-#: templates/admin/header.php:114
+#: templates/admin/header.php:116
 msgid "Editing chatbot"
 msgstr ""
 
 #: templates/admin/tabs/content-blocks-manager.php:616
 msgid "Email (required)"
+msgstr ""
+
+#: templates/admin/tabs/impostazioni-api.php:282
+msgid "Email alerts"
+msgstr ""
+
+#: templates/admin/tabs/impostazioni-api.php:285
+msgid "Email the site administrator when usage reaches 80% and when the daily limit is reached"
 msgstr ""
 
 #: templates/admin/tabs/handoff-settings__premium_only.php:234
@@ -1354,11 +1370,11 @@ msgstr ""
 msgid "Enabled"
 msgstr ""
 
-#: admin/class-ninjaibot-admin.php:496 templates/admin/header.php:122
+#: admin/class-ninjaibot-admin.php:496 templates/admin/header.php:124
 msgid "Enabled for site display"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:75
+#: templates/admin/tabs/base-prompt.php:81
 msgid "Energy:"
 msgstr ""
 
@@ -1414,11 +1430,11 @@ msgstr ""
 msgid "Enter title"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:64 templates/admin/tabs/base-prompt.php:75
+#: templates/admin/tabs/base-prompt.php:70 templates/admin/tabs/base-prompt.php:81
 msgid "Enthusiastic"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:62
+#: templates/admin/tabs/base-prompt.php:68
 msgid "Enthusiastic vs. Matter-of-fact"
 msgstr ""
 
@@ -1462,7 +1478,7 @@ msgstr ""
 msgid "Export template"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-conversation-admin.php:985
+#: includes/admin/class-ninjaibot-conversation-admin.php:988
 msgid "Exporting analytics to CSV is available in Botshido Pro."
 msgstr ""
 
@@ -1554,7 +1570,7 @@ msgstr ""
 msgid "First greeting (optional)"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-conversation-admin.php:439 includes/admin/class-ninjaibot-conversation-admin.php:804
+#: includes/admin/class-ninjaibot-conversation-admin.php:441 includes/admin/class-ninjaibot-conversation-admin.php:807
 msgid "First user message"
 msgstr ""
 
@@ -1586,15 +1602,15 @@ msgstr ""
 msgid "Force: Unavailable (e.g. holiday)"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:48 templates/admin/tabs/base-prompt.php:73
+#: templates/admin/tabs/base-prompt.php:54 templates/admin/tabs/base-prompt.php:79
 msgid "Formal"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:46
+#: templates/admin/tabs/base-prompt.php:52
 msgid "Formal vs. Casual"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:73
+#: templates/admin/tabs/base-prompt.php:79
 msgid "Formality:"
 msgstr ""
 
@@ -1614,11 +1630,11 @@ msgstr ""
 msgid "From"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:40 templates/admin/tabs/base-prompt.php:72
+#: templates/admin/tabs/base-prompt.php:46 templates/admin/tabs/base-prompt.php:78
 msgid "Funny"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:38
+#: templates/admin/tabs/base-prompt.php:44
 msgid "Funny vs. Serious"
 msgstr ""
 
@@ -1715,7 +1731,7 @@ msgstr ""
 msgid "Hidden"
 msgstr ""
 
-#: admin/class-ninjaibot-admin.php:496 templates/admin/header.php:122 templates/admin/partials/chatbot-switcher-settings__premium_only.php:44
+#: admin/class-ninjaibot-admin.php:496 templates/admin/header.php:124 templates/admin/partials/chatbot-switcher-settings__premium_only.php:44
 msgid "Hidden from site"
 msgstr ""
 
@@ -1743,7 +1759,7 @@ msgstr ""
 msgid "Human handoff"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:72
+#: templates/admin/tabs/base-prompt.php:78
 msgid "Humor:"
 msgstr ""
 
@@ -1856,7 +1872,7 @@ msgstr ""
 msgid "In use (#%d)"
 msgstr ""
 
-#: admin/class-ninjaibot-admin.php:498 admin/class-ninjaibot-admin.php:588 templates/admin/header.php:124
+#: admin/class-ninjaibot-admin.php:498 admin/class-ninjaibot-admin.php:588 templates/admin/header.php:126
 msgid "Inactive"
 msgstr ""
 
@@ -2030,7 +2046,7 @@ msgstr ""
 msgid "Invalid template source."
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:58 templates/admin/tabs/base-prompt.php:74
+#: templates/admin/tabs/base-prompt.php:64 templates/admin/tabs/base-prompt.php:80
 msgid "Irreverent"
 msgstr ""
 
@@ -2136,7 +2152,7 @@ msgstr ""
 msgid "Lead Submissions"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-conversation-admin.php:440 includes/admin/class-ninjaibot-conversation-admin.php:805
+#: includes/admin/class-ninjaibot-conversation-admin.php:442 includes/admin/class-ninjaibot-conversation-admin.php:808
 msgid "Lead submit"
 msgstr ""
 
@@ -2144,7 +2160,7 @@ msgstr ""
 msgid "Leads"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-review-notice.php:154
+#: includes/admin/class-ninjaibot-review-notice.php:156
 msgid "Leave a review"
 msgstr ""
 
@@ -2260,7 +2276,7 @@ msgstr ""
 msgid "Manual toggle only"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:66 templates/admin/tabs/base-prompt.php:75
+#: templates/admin/tabs/base-prompt.php:72 templates/admin/tabs/base-prompt.php:81
 msgid "Matter-of-fact"
 msgstr ""
 
@@ -2268,7 +2284,11 @@ msgstr ""
 msgid "Max Characters per Message"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-review-notice.php:155
+#: templates/admin/tabs/impostazioni-api.php:266
+msgid "Maximum AI answers per day for the whole site. The cost of each answer depends on the model and on its length. 0 = no limit (not recommended)."
+msgstr ""
+
+#: includes/admin/class-ninjaibot-review-notice.php:157
 msgid "Maybe later"
 msgstr ""
 
@@ -2284,6 +2304,10 @@ msgstr ""
 msgid "Message shown to the user after the last step. Leave empty for a default message."
 msgstr ""
 
+#: templates/admin/tabs/impostazioni-api.php:289
+msgid "Message when the limit is reached"
+msgstr ""
+
 #: templates/admin/tabs/handoff-settings__premium_only.php:265
 msgid "Message — No Operator Available"
 msgstr ""
@@ -2292,7 +2316,7 @@ msgstr ""
 msgid "Message — Operator Available"
 msgstr ""
 
-#: includes/ajax/ninjaibot-chat-ajax.php:240
+#: includes/ajax/ninjaibot-chat-ajax.php:271
 msgid "Missing Session ID."
 msgstr ""
 
@@ -2333,7 +2357,7 @@ msgstr ""
 msgid "Model identifier"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-settings-admin.php:459
+#: includes/admin/class-ninjaibot-settings-admin.php:466
 #, php-format
 msgid "Model test succeeded (%s)."
 msgstr ""
@@ -2416,7 +2440,7 @@ msgstr ""
 msgid "No API key is configured for the selected embedding model. Check API Settings."
 msgstr ""
 
-#: includes/admin/class-ninjaibot-settings-admin.php:437
+#: includes/admin/class-ninjaibot-settings-admin.php:444
 msgid "No API key to test: enter a key or save one first."
 msgstr ""
 
@@ -2454,6 +2478,11 @@ msgstr ""
 
 #: templates/admin/tabs/conversazioni.php:194
 msgid "No conversations found."
+msgstr ""
+
+#: templates/admin/tabs/impostazioni-api.php:263
+#, php-format
+msgid "No daily limit (0). Used today: %d."
 msgstr ""
 
 #: templates/admin/tabs/integrations__premium_only.php:106
@@ -2536,7 +2565,7 @@ msgstr ""
 msgid "Not active in the free version"
 msgstr ""
 
-#: admin/class-ninjaibot-admin.php:197 admin/class-ninjaibot-admin.php:327 includes/admin/class-ninjaibot-content-block-admin.php:290 includes/admin/class-ninjaibot-content-block-admin.php:42 includes/admin/class-ninjaibot-conversation-admin.php:1123 includes/admin/class-ninjaibot-conversation-admin.php:978 includes/admin/class-ninjaibot-kb-admin-ajax.php:110 includes/admin/class-ninjaibot-kb-admin-ajax.php:350 includes/admin/class-ninjaibot-kb-admin-ajax.php:47 includes/admin/class-ninjaibot-kb-admin-ajax.php:78 includes/admin/class-ninjaibot-settings-admin.php:414 includes/admin/class-ninjaibot-setup-wizard.php:174 includes/admin/class-ninjaibot-setup-wizard.php:77 includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:330 includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:384 includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:439 includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:464 includes/ajax/class-ninjaibot-template-ajax.php:17
+#: admin/class-ninjaibot-admin.php:197 admin/class-ninjaibot-admin.php:327 includes/admin/class-ninjaibot-content-block-admin.php:290 includes/admin/class-ninjaibot-content-block-admin.php:42 includes/admin/class-ninjaibot-conversation-admin.php:1126 includes/admin/class-ninjaibot-conversation-admin.php:981 includes/admin/class-ninjaibot-kb-admin-ajax.php:110 includes/admin/class-ninjaibot-kb-admin-ajax.php:350 includes/admin/class-ninjaibot-kb-admin-ajax.php:47 includes/admin/class-ninjaibot-kb-admin-ajax.php:78 includes/admin/class-ninjaibot-settings-admin.php:421 includes/admin/class-ninjaibot-setup-wizard.php:174 includes/admin/class-ninjaibot-setup-wizard.php:77 includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:330 includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:384 includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:439 includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:464 includes/ajax/class-ninjaibot-template-ajax.php:17
 msgid "Not allowed."
 msgstr ""
 
@@ -2697,7 +2726,7 @@ msgstr ""
 msgid "Operation failed."
 msgstr ""
 
-#: includes/admin/class-ninjaibot-conversation-admin.php:382 includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:263 includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:408 templates/admin/tabs/conversazioni.php:495 templates/admin/tabs/handoff-settings__premium_only.php:286
+#: includes/admin/class-ninjaibot-conversation-admin.php:383 includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:263 includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:408 templates/admin/tabs/conversazioni.php:495 templates/admin/tabs/handoff-settings__premium_only.php:286
 msgid "Operator"
 msgstr ""
 
@@ -2735,6 +2764,10 @@ msgstr ""
 
 #: templates/admin/tabs/partials/block-flow-editor__premium_only.php:35
 msgid "Options / Branch routing"
+msgstr ""
+
+#: includes/ajax/ninjaibot-helpers.php:410 templates/admin/tabs/impostazioni-api.php:291
+msgid "Our AI assistant is unavailable right now. Please try again later or contact us directly."
 msgstr ""
 
 #: includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:198
@@ -2798,6 +2831,10 @@ msgstr ""
 msgid "Pending Jobs"
 msgstr ""
 
+#: templates/admin/tabs/impostazioni-api.php:271
+msgid "Per-visitor limits"
+msgstr ""
+
 #: templates/admin/tabs/conversazioni.php:229
 msgid "Permanently deletes every conversation matching the current filter. This action cannot be undone."
 msgstr ""
@@ -2818,7 +2855,7 @@ msgstr ""
 msgid "Please enter a valid email address."
 msgstr ""
 
-#: includes/ajax/ninjaibot-helpers.php:434 public/class-ninjaibot-frontend-script-loader.php:450 templates/admin/tabs/compliance-gdpr.php:70
+#: includes/ajax/ninjaibot-helpers.php:627 public/class-ninjaibot-frontend-script-loader.php:450 templates/admin/tabs/compliance-gdpr.php:70
 msgid "Please log in to use this chatbot."
 msgstr ""
 
@@ -2828,6 +2865,10 @@ msgstr ""
 
 #: templates/admin/tabs/content-blocks-manager.php:550
 msgid "Please select a structure first!"
+msgstr ""
+
+#: includes/ajax/ninjaibot-chat-ajax.php:317
+msgid "Please wait for the previous answer before sending a new message."
 msgstr ""
 
 #: admin/class-ninjaibot-admin.php:179
@@ -2894,11 +2935,11 @@ msgstr ""
 msgid "Privacy Policy URL"
 msgstr ""
 
-#: includes/ajax/ninjaibot-helpers.php:403
+#: includes/ajax/ninjaibot-helpers.php:596
 msgid "Privacy consent is required before using this chatbot."
 msgstr ""
 
-#: includes/ajax/ninjaibot-helpers.php:988
+#: includes/ajax/ninjaibot-helpers.php:1181
 msgid "Pro"
 msgstr ""
 
@@ -3060,7 +3101,7 @@ msgstr ""
 msgid "Remaining Chunks"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-settings-admin.php:460
+#: includes/admin/class-ninjaibot-settings-admin.php:467
 msgid "Remember to save your settings."
 msgstr ""
 
@@ -3122,11 +3163,11 @@ msgstr ""
 msgid "Reset"
 msgstr ""
 
-#: templates/admin/tabs/impostazioni-api.php:230
+#: templates/admin/tabs/impostazioni-api.php:299
 msgid "Reset Sessions"
 msgstr ""
 
-#: templates/admin/tabs/impostazioni-api.php:229
+#: templates/admin/tabs/impostazioni-api.php:298
 msgid "Reset Sessions and Conversation Log"
 msgstr ""
 
@@ -3142,11 +3183,11 @@ msgstr ""
 msgid "Resolved"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:56 templates/admin/tabs/base-prompt.php:74
+#: templates/admin/tabs/base-prompt.php:62 templates/admin/tabs/base-prompt.php:80
 msgid "Respectful"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:54
+#: templates/admin/tabs/base-prompt.php:60
 msgid "Respectful vs. Irreverent"
 msgstr ""
 
@@ -3280,7 +3321,7 @@ msgstr ""
 msgid "Select All"
 msgstr ""
 
-#: templates/admin/header.php:61 templates/admin/header.php:62
+#: templates/admin/header.php:63 templates/admin/header.php:64
 msgid "Select Chatbot"
 msgstr ""
 
@@ -3292,7 +3333,7 @@ msgstr ""
 msgid "Select Specific Pages / Posts"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-settings-admin.php:443
+#: includes/admin/class-ninjaibot-settings-admin.php:450
 msgid "Select a model to test."
 msgstr ""
 
@@ -3384,7 +3425,7 @@ msgstr ""
 msgid "Semantic Embeddings"
 msgstr ""
 
-#: templates/admin/tabs/impostazioni-api.php:238 templates/admin/tabs/partials/api-embeddings__premium_only.php:14
+#: templates/admin/tabs/impostazioni-api.php:307 templates/admin/tabs/partials/api-embeddings__premium_only.php:14
 msgid "Semantic Embeddings (RAG)"
 msgstr ""
 
@@ -3392,7 +3433,7 @@ msgstr ""
 msgid "Semantic Embeddings enabled — re-index required."
 msgstr ""
 
-#: templates/admin/tabs/impostazioni-api.php:243
+#: templates/admin/tabs/impostazioni-api.php:312
 msgid "Semantic search"
 msgstr ""
 
@@ -3416,7 +3457,7 @@ msgstr ""
 msgid "Sends a short test request to your provider. Its normal API charges apply."
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:42 templates/admin/tabs/base-prompt.php:72
+#: templates/admin/tabs/base-prompt.php:48 templates/admin/tabs/base-prompt.php:78
 msgid "Serious"
 msgstr ""
 
@@ -3541,6 +3582,10 @@ msgstr ""
 #: templates/admin/tabs/knowledge-base.php:783
 #, php-format
 msgid "Showing the first %1$d of %2$d chunks."
+msgstr ""
+
+#: templates/admin/tabs/impostazioni-api.php:292
+msgid "Shown in the chat instead of an AI answer. Add how to reach you (email, phone). Quick questions linked to a content block keep working, because they do not use the AI."
 msgstr ""
 
 #: templates/admin/tabs/handoff-settings__premium_only.php:261
@@ -3668,7 +3713,7 @@ msgstr ""
 msgid "Support"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-review-notice.php:156
+#: includes/admin/class-ninjaibot-review-notice.php:158
 msgid "Support forum"
 msgstr ""
 
@@ -3712,11 +3757,11 @@ msgstr ""
 msgid "Teaser Impressions"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-conversation-admin.php:437 includes/admin/class-ninjaibot-conversation-admin.php:802
+#: includes/admin/class-ninjaibot-conversation-admin.php:439 includes/admin/class-ninjaibot-conversation-admin.php:805
 msgid "Teaser click"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-conversation-admin.php:436 includes/admin/class-ninjaibot-conversation-admin.php:801
+#: includes/admin/class-ninjaibot-conversation-admin.php:438 includes/admin/class-ninjaibot-conversation-admin.php:804
 msgid "Teaser impression"
 msgstr ""
 
@@ -3784,11 +3829,11 @@ msgstr ""
 msgid "Thank you! We will get back to you shortly."
 msgstr ""
 
-#: includes/llm/class-ninjaibot-llm-service.php:218
+#: includes/llm/class-ninjaibot-llm-service.php:302
 msgid "The AI assistant is temporarily unavailable."
 msgstr ""
 
-#: includes/ajax/ninjaibot-chat-ajax.php:360 includes/ajax/ninjaibot-chat-ajax.php:435
+#: includes/ajax/ninjaibot-chat-ajax.php:475
 msgid "The AI assistant is temporarily unavailable. Please try again."
 msgstr ""
 
@@ -3825,7 +3870,7 @@ msgstr ""
 msgid "The catalog file is too large."
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:34
+#: templates/admin/tabs/base-prompt.php:40
 msgid "The center position is neutral. These sliders guide writing style; these sliders take precedence if they conflict with tone instructions in the Base Prompt."
 msgstr ""
 
@@ -3833,15 +3878,25 @@ msgstr ""
 msgid "The chatbot answers with your store data: products, prices, stock and links, always up to date."
 msgstr ""
 
-#: templates/admin/tabs/impostazioni-api.php:243
+#: templates/admin/tabs/impostazioni-api.php:312
 msgid "The chatbot finds the right content even when visitors use different words from your pages, thanks to OpenAI or Mistral embeddings."
+msgstr ""
+
+#: includes/llm/class-ninjaibot-llm-service.php:213
+#, php-format
+msgid "The chatbot has used %1$d of the %2$d AI requests allowed today. When the limit is reached the AI stops answering until midnight UTC.\n\nYou can change the daily limit and the per-visitor limits in Settings → API: %3$s"
+msgstr ""
+
+#: includes/llm/class-ninjaibot-llm-service.php:204
+#, php-format
+msgid "The chatbot has used all %1$d AI requests allowed today. Until midnight UTC visitors see the \"limit reached\" message, the quick answers linked to content blocks and the contact options; the AI is not called.\n\nIf this is legitimate traffic, raise the daily limit in Settings → API: %2$s\n\nIf you did not expect this traffic, check the conversations and consider lowering the per-visitor limits. Also set a spending limit in your AI provider's account: it is the only cap that covers every use of your API key."
 msgstr ""
 
 #: admin/class-ninjaibot-admin.php:650
 msgid "The chatbot selected for copying API keys no longer exists. Choose another chatbot."
 msgstr ""
 
-#: includes/admin/class-ninjaibot-settings-admin.php:93
+#: includes/admin/class-ninjaibot-settings-admin.php:100
 msgid "The embedding model changed: existing embeddings were removed because they are not compatible with the new model. Keyword search stays active. Run Re-index All Sources in Sources to generate new embeddings."
 msgstr ""
 
@@ -3865,7 +3920,7 @@ msgstr ""
 msgid "The page exceeds the 2 MB import limit. Use a smaller page or import its text."
 msgstr ""
 
-#: includes/database/class-ninjaibot-kb-reindex-queue.php:534
+#: includes/database/class-ninjaibot-kb-reindex-queue.php:535
 msgid "The previous reindex worker was interrupted (timeout or fatal error)."
 msgstr ""
 
@@ -3873,7 +3928,7 @@ msgstr ""
 msgid "The provider could not complete the response. Try a shorter question or check the output token limit."
 msgstr ""
 
-#: includes/llm/class-ninjaibot-llm-service.php:185
+#: includes/llm/class-ninjaibot-llm-service.php:269
 msgid "The provider rate limit or quota was reached. Check your account limits and billing."
 msgstr ""
 
@@ -3889,7 +3944,7 @@ msgstr ""
 msgid "The response is taking longer than expected. Reload the page to check the conversation before sending your message again."
 msgstr ""
 
-#: includes/llm/class-ninjaibot-llm-response-normalizer.php:227 includes/llm/class-ninjaibot-llm-service.php:214
+#: includes/llm/class-ninjaibot-llm-response-normalizer.php:227 includes/llm/class-ninjaibot-llm-service.php:298
 msgid "The selected LLM provider is not supported yet."
 msgstr ""
 
@@ -3938,6 +3993,10 @@ msgstr ""
 msgid "These integrations apply to all chatbots. They read current data during each chat and do not copy it into Training Data or the Knowledge Base. No re-index is required. Save your settings, then use the preview below to check which data a question retrieves."
 msgstr ""
 
+#: templates/admin/tabs/impostazioni-api.php:244
+msgid "These limits protect your API credit from abuse. They apply to the whole site and do not limit logged-in administrators. For a real spending cap, also set a monthly limit in your AI provider's account: Botshido only sees the requests that go through the plugin."
+msgstr ""
+
 #: templates/admin/tabs/personalizzazione-grafica.php:421
 msgid "These messages are used by the teaser bubble before the chat window is opened."
 msgstr ""
@@ -3950,11 +4009,11 @@ msgstr ""
 msgid "This block uses a Botshido Pro feature (guided flow, shortcode, or an intent or regex trigger). It stays saved but is not active in the free version, and it cannot be edited here."
 msgstr ""
 
-#: includes/ajax/ninjaibot-helpers.php:363 public/class-ninjaibot-frontend-script-loader.php:130
+#: includes/ajax/ninjaibot-helpers.php:556 public/class-ninjaibot-frontend-script-loader.php:130
 msgid "This chatbot is currently unavailable."
 msgstr ""
 
-#: includes/ninjaibot-pro-features__premium_only.php:127
+#: includes/ninjaibot-pro-features__premium_only.php:128
 msgid "This content block is not available in public mode."
 msgstr ""
 
@@ -4047,7 +4106,7 @@ msgstr ""
 msgid "To show the frontend switcher only on selected pages, use:"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:70
+#: templates/admin/tabs/base-prompt.php:76
 msgid "Tone Preview"
 msgstr ""
 
@@ -4055,7 +4114,7 @@ msgstr ""
 msgid "Too many requests."
 msgstr ""
 
-#: includes/ajax/ninjaibot-chat-ajax.php:156 includes/ajax/ninjaibot-chat-ajax.php:227 includes/ajax/ninjaibot-content-blocks-ajax.php:41
+#: includes/ajax/ninjaibot-chat-ajax.php:170 includes/ajax/ninjaibot-chat-ajax.php:186 includes/ajax/ninjaibot-content-blocks-ajax.php:41
 msgid "Too many requests. Please wait a minute and try again."
 msgstr ""
 
@@ -4091,7 +4150,7 @@ msgstr ""
 msgid "Training Data"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-settings-admin.php:347
+#: includes/admin/class-ninjaibot-settings-admin.php:354
 #, php-format
 msgid "Training Data exceeds the %d-character limit for the inline field. For larger datasets, use file import or URL indexing in the Knowledge Base tab."
 msgstr ""
@@ -4207,7 +4266,7 @@ msgstr ""
 msgid "Unable to delete the content block for the selected chatbot."
 msgstr ""
 
-#: includes/admin/class-ninjaibot-conversation-admin.php:1067
+#: includes/admin/class-ninjaibot-conversation-admin.php:1070
 msgid "Unable to generate CSV export."
 msgstr ""
 
@@ -4260,7 +4319,7 @@ msgstr ""
 msgid "Unknown"
 msgstr ""
 
-#: includes/admin/class-ninjaibot-settings-admin.php:421
+#: includes/admin/class-ninjaibot-settings-admin.php:428
 msgid "Unknown provider."
 msgstr ""
 
@@ -4328,6 +4387,10 @@ msgstr ""
 msgid "Upload failed."
 msgstr ""
 
+#: templates/admin/tabs/impostazioni-api.php:241
+msgid "Usage limits (all chatbots)"
+msgstr ""
+
 #: admin/class-ninjaibot-admin.php:618
 msgid "Use Settings, Sources, Appearance, Content Blocks, and Preview to customize this chatbot."
 msgstr ""
@@ -4350,6 +4413,11 @@ msgstr ""
 
 #: templates/admin/tabs/partials/appearance-openers-ab__premium_only.php:33
 msgid "Used for teaser bubble and analytics variant tracking."
+msgstr ""
+
+#: templates/admin/tabs/impostazioni-api.php:260
+#, php-format
+msgid "Used today: %1$d of %2$d. The counter resets at midnight UTC."
 msgstr ""
 
 #: includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:412
@@ -4568,7 +4636,7 @@ msgstr ""
 msgid "Yes: step_2"
 msgstr ""
 
-#: admin/class-ninjaibot-admin.php:757 includes/admin/class-ninjaibot-conversation-admin.php:386 includes/i18n/ninjaibot-i18n.php:15 public/class-ninjaibot-frontend-script-loader.php:420 templates/admin/tabs/personalizzazione-grafica.php:251 templates/admin/tabs/personalizzazione-grafica.php:510
+#: admin/class-ninjaibot-admin.php:757 includes/admin/class-ninjaibot-conversation-admin.php:387 includes/i18n/ninjaibot-i18n.php:15 public/class-ninjaibot-frontend-script-loader.php:420 templates/admin/tabs/personalizzazione-grafica.php:251 templates/admin/tabs/personalizzazione-grafica.php:510
 msgid "You"
 msgstr ""
 
@@ -4601,12 +4669,16 @@ msgstr ""
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: includes/admin/class-ninjaibot-conversation-admin.php:159 includes/admin/class-ninjaibot-review-notice.php:170 templates/admin/header.php:7
+#: includes/admin/class-ninjaibot-conversation-admin.php:159 includes/admin/class-ninjaibot-review-notice.php:172 templates/admin/header.php:7
 msgid "You do not have sufficient permissions to access this page."
 msgstr ""
 
 #: includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:162
 msgid "You have already requested to speak with an operator."
+msgstr ""
+
+#: includes/ajax/ninjaibot-chat-ajax.php:258
+msgid "You have sent many messages in a short time. Please wait a little and try again."
 msgstr ""
 
 #: admin/class-ninjaibot-admin.php:182
@@ -4639,6 +4711,20 @@ msgstr ""
 
 #: templates/admin/prebuilt-structures.php:79 templates/admin/tabs/content-blocks-manager.php:623
 msgid "Your phone (optional)"
+msgstr ""
+
+#: templates/admin/tabs/impostazioni-api.php:247
+msgid "Your site seems to be behind a proxy or CDN (for example Cloudflare), but no trusted proxy is configured. Botshido may see the proxy address instead of each visitor's address, so all visitors could share the same per-visitor limit. Declare your proxy ranges with the ninjaibot_trusted_proxy_ranges filter, or set the per-visitor limits to 0."
+msgstr ""
+
+#: includes/llm/class-ninjaibot-llm-service.php:210
+#, php-format
+msgid "[%s] Botshido: 80%% of the daily AI limit used"
+msgstr ""
+
+#: includes/llm/class-ninjaibot-llm-service.php:201
+#, php-format
+msgid "[%s] Botshido: daily AI limit reached"
 msgstr ""
 
 #: includes/ajax/class-ninjaibot-handoff-ajax__premium_only.php:522
@@ -4707,6 +4793,18 @@ msgstr ""
 msgid "manual override active"
 msgstr ""
 
+#: templates/admin/tabs/impostazioni-api.php:276
+msgid "messages per day"
+msgstr ""
+
+#: templates/admin/tabs/impostazioni-api.php:275
+msgid "messages per hour"
+msgstr ""
+
+#: templates/admin/tabs/impostazioni-api.php:274
+msgid "messages per minute"
+msgstr ""
+
 #: templates/admin/tabs/partials/api-embeddings__premium_only.php:40
 msgid "mistral-embed"
 msgstr ""
@@ -4731,7 +4829,7 @@ msgstr ""
 msgid "xAI API Key"
 msgstr ""
 
-#: templates/admin/tabs/base-prompt.php:70
+#: templates/admin/tabs/base-prompt.php:76
 msgid "your assistant will sound:"
 msgstr ""
 

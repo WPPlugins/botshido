@@ -372,6 +372,9 @@ class NinjaiBot_Plugin {
         add_action( 'wp_ajax_nopriv_ninjaibot_get_response', 'ninjaibot_get_response' );
         add_action( 'wp_ajax_ninjaibot_get_conversation_history', 'ninjaibot_get_conversation_history' );
         add_action( 'wp_ajax_nopriv_ninjaibot_get_conversation_history', 'ninjaibot_get_conversation_history' );
+        // Fresh nonce for pages served from a page cache with an expired one.
+        add_action( 'wp_ajax_ninjaibot_refresh_nonce', 'ninjaibot_refresh_nonce' );
+        add_action( 'wp_ajax_nopriv_ninjaibot_refresh_nonce', 'ninjaibot_refresh_nonce' );
         // Analytics.
         add_action( 'wp_ajax_ninjaibot_track_event', 'ninjaibot_track_event' );
         add_action( 'wp_ajax_nopriv_ninjaibot_track_event', 'ninjaibot_track_event' );

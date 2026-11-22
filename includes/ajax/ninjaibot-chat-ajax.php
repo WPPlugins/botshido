@@ -149,6 +149,36 @@ function ninjaibot_get_validated_opening_message( $incoming_conversation, $chatb
   return '';
 }
 
+/**
+ * Hand the browser a fresh chat nonce.
+ *
+ * Page caches (LiteSpeed, WP Rocket, Varnish, CDNs) serve logged-out visitors
+ * HTML that can be days old, while a WordPress nonce lives at most 24 hours:
+ * the nonce printed in a cached page then fails check_ajax_referer() with
+ * "-1" / 403 and the chat breaks for every anonymous visitor. The widget calls
+ * this endpoint after such a failure and retries once with the new value.
+ *
+ * Deliberate exception to the "every AJAX handler verifies a nonce" rule: this
+ * is where the nonce comes from. It reads no input and changes no state; a
+ * nonce is not a secret for logged-out visitors (it is printed in public
+ * pages) and, for logged-in users, it is bound to their auth cookie anyway.
+ *
+ * @return void
+ */
+function ninjaibot_refresh_nonce() {
+  if ( ninjaibot_is_rate_limited( 'nonce_refresh', 30, MINUTE_IN_SECONDS ) ) {
+    wp_send_json_error( __( 'Too many requests. Please wait a minute and try again.', 'botshido' ), 429 );
+    wp_die();
+  }
+
+  // The response must never be cached, or it would recreate the problem.
+  nocache_headers();
+  do_action( 'litespeed_control_set_nocache', 'botshido nonce refresh' );
+
+  wp_send_json_success( array( 'nonce' => wp_create_nonce( 'ninjaibot_nonce' ) ) );
+  wp_die();
+}
+
 function ninjaibot_get_conversation_history() {
   check_ajax_referer( 'ninjaibot_nonce', 'nonce' );
 
@@ -224,8 +254,8 @@ function ninjaibot_get_response() {
 
   check_ajax_referer( 'ninjaibot_nonce', 'nonce' );
 
-  if ( ninjaibot_is_rate_limited( 'chat_response', 40, MINUTE_IN_SECONDS ) ) {
-    wp_send_json_error( __( 'Too many requests. Please wait a minute and try again.', 'botshido' ), 429 );
+  if ( ninjaibot_chat_rate_limit_exceeded() ) {
+    wp_send_json_error( __( 'You have sent many messages in a short time. Please wait a little and try again.', 'botshido' ), 429 );
     wp_die();
   }
 
@@ -279,6 +309,12 @@ function ninjaibot_get_response() {
 
   if ( $conversation_exists && ! ninjaibot_has_valid_session_auth_cookie( $session_id, $chatbot_id ) ) {
     wp_send_json_error( array( 'message' => __( 'Conversation access denied for this browser session.', 'botshido' ) ), 403 );
+    wp_die();
+  }
+
+  // One AI request at a time per session (released automatically on exit).
+  if ( ! ninjaibot_acquire_chat_session_lock( $session_id, $chatbot_id ) ) {
+    wp_send_json_error( __( 'Please wait for the previous answer before sending a new message.', 'botshido' ), 429 );
     wp_die();
   }
 
@@ -359,8 +395,7 @@ function ninjaibot_get_response() {
   // KB retrieval may call the paid embeddings API: stop before it when the
   // daily breaker is already tripped (send_chat() would reject anyway).
   if ( NinjaiBot_LLM_Service::daily_budget_is_exhausted() ) {
-    wp_send_json_error( __( 'The AI assistant is temporarily unavailable. Please try again.', 'botshido' ), 503 );
-    wp_die();
+    ninjaibot_send_budget_exhausted_error();
   }
 
   $last_user_query   = ninjaibot_get_last_user_message_from_conversation( $conversation );
@@ -433,6 +468,9 @@ function ninjaibot_get_response() {
   );
 
   if ( is_wp_error( $llm_response ) ) {
+    if ( 'ninjaibot_llm_budget_exceeded' === $llm_response->get_error_code() ) {
+      ninjaibot_send_budget_exhausted_error();
+    }
     ninjaibot_debug_log( 'LLM error [' . $llm_response->get_error_code() . ']: ' . $llm_response->get_error_message() );
     $public_message = __( 'The AI assistant is temporarily unavailable. Please try again.', 'botshido' );
     $error_message  = current_user_can( 'manage_options' ) ? $llm_response->get_error_message() : $public_message;

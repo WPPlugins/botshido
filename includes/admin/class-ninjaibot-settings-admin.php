@@ -57,6 +57,13 @@ class NinjaiBot_Settings_Admin {
     register_setting( 'custom_ai_chatbot_settings_group_api', 'ninjaibot_embedding_enabled', 'absint' );
     register_setting( 'custom_ai_chatbot_settings_group_api', 'ninjaibot_embedding_model', array( $this, 'sanitize_embedding_model' ) );
     register_setting( 'custom_ai_chatbot_settings_group_api', 'ninjaibot_embedding_api_key', array( $this, 'sanitize_embedding_api_key' ) );
+    // Usage limits: site-wide, shared by all chatbots (never chatbot-scoped).
+    register_setting( 'custom_ai_chatbot_settings_group_api', 'ninjaibot_llm_daily_budget', 'absint' );
+    register_setting( 'custom_ai_chatbot_settings_group_api', 'ninjaibot_rate_limit_minute', 'absint' );
+    register_setting( 'custom_ai_chatbot_settings_group_api', 'ninjaibot_rate_limit_hour', 'absint' );
+    register_setting( 'custom_ai_chatbot_settings_group_api', 'ninjaibot_rate_limit_day', 'absint' );
+    register_setting( 'custom_ai_chatbot_settings_group_api', 'ninjaibot_budget_alerts_enabled', 'absint' );
+    register_setting( 'custom_ai_chatbot_settings_group_api', 'ninjaibot_budget_exhausted_message', 'sanitize_textarea_field' );
     register_setting( 'ninjaibot_integrations_group', 'ninjaibot_wc_integration_enabled', 'absint' );
     // TODO: Restore deferred integration settings after implementation and validation.
     //     register_setting( 'ninjaibot_integrations_group', 'ninjaibot_tec_integration_enabled', 'absint' );
