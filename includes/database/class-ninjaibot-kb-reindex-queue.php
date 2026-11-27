@@ -206,6 +206,10 @@ class NinjaiBot_KB_Reindex_Queue {
 			return array();
 		}
 
+		// The jobs query by type too: without this they would drop selected items of unchecked types.
+		$post_types             = ninjaibot_get_kb_selection_post_types( $post_types, $selected_posts );
+		$base_job['post_types'] = $post_types;
+
 		$post_ids             = ninjaibot_get_kb_post_ids_for_reindex( $post_types, $selected_posts, $chatbot_id );
 		$expected_source_keys = ninjaibot_build_kb_post_source_keys( $post_ids, $chatbot_id );
 

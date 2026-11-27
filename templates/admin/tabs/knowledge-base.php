@@ -381,7 +381,7 @@ if ( '' !== $embedding_configuration_warning ) : ?>
           ? (string) ninjaibot_get_kb_config_value( $chatbot_id, 'training_data', 'custom_ai_chatbot_training_data', '' )
           : (string) get_option( 'custom_ai_chatbot_training_data', '' );
         ?>
-        <textarea id="custom_ai_chatbot_training_data" name="custom_ai_chatbot_training_data"
+        <textarea id="custom_ai_chatbot_training_data" data-limit-message="<?php /* translators: %d: character limit */ echo esc_attr( sprintf( __( 'Training Data exceeds the %d-character limit for the inline field. For larger datasets, use file import or URL indexing in the Knowledge Base tab.', 'botshido' ), 100000 ) ); ?>" name="custom_ai_chatbot_training_data"
                   rows="10" style="width:100%; max-width:860px; font-family:monospace; font-size:13px;"><?php echo esc_textarea( $training_data_value ); ?></textarea>
         <p style="margin:4px 0 12px; font-size:12px; color:#646970;">
           <?php esc_html_e( 'Characters:', 'botshido' ); ?> <span id="training_data_char_count">0</span>
@@ -476,7 +476,7 @@ if ( '' !== $embedding_configuration_warning ) : ?>
       <?php /* Index by post type */ ?>
       <div class="ninjaibot-kb-subcard">
         <p class="ninjaibot-kb-card-title"><?php esc_html_e( 'Index by Content Type', 'botshido' ); ?></p>
-        <p style="margin-top:0; color:#646970; font-size:13px;"><?php esc_html_e( 'All published content of the selected types will be indexed.', 'botshido' ); ?></p>
+        <p style="margin-top:0; color:#646970; font-size:13px;"><?php esc_html_e( 'All published content of the checked types will be indexed. If you select specific pages or posts below, only those are indexed among pages and posts, whether or not Page and Post are checked here.', 'botshido' ); ?></p>
         <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
           <?php wp_nonce_field( 'ninjaibot_reindex_kb', 'ninjaibot_nonce' ); ?>
           <input type="hidden" name="action" value="ninjaibot_reindex_kb">
@@ -513,7 +513,7 @@ if ( '' !== $embedding_configuration_warning ) : ?>
       <?php /* Select specific posts */ ?>
       <div class="ninjaibot-kb-subcard">
         <p class="ninjaibot-kb-card-title"><?php esc_html_e( 'Select Specific Pages / Posts', 'botshido' ); ?></p>
-        <p style="margin-top:0; color:#646970; font-size:13px;"><?php esc_html_e( 'Only the checked items will be indexed. Leave all unchecked to fall back to type-based indexing above.', 'botshido' ); ?></p>
+        <p style="margin-top:0; color:#646970; font-size:13px;"><?php esc_html_e( 'Among pages and posts, only the items checked here will be indexed; the other content types checked above are always indexed in full. Leave all unchecked to index every page and post of the types checked above.', 'botshido' ); ?></p>
         <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
           <?php wp_nonce_field( 'ninjaibot_reindex_kb', 'ninjaibot_nonce' ); ?>
           <input type="hidden" name="action" value="ninjaibot_reindex_kb">

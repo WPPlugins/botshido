@@ -4,7 +4,7 @@ Tags: chatbot, ai chatbot, openai, claude, gdpr
 Requires at least: 5.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.2.7
+Stable tag: 1.2.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -189,6 +189,16 @@ You can import a template file (ZIP, with images) in the free plugin. Botshido P
 
 == Changelog ==
 
+= 1.2.8 =
+* The chatbot now knows the address of the pages and posts it retrieves from the knowledge base and can link to them when it helps the visitor. No reindexing is needed and links follow slug changes. Only published content without a password is linked.
+* Fixed: selecting specific pages or posts in the knowledge base no longer excludes the other checked content types. The selection now concerns pages and posts only, and selected items are indexed even if the Page or Post type is unchecked; every other checked type is indexed in full at the next re-index, so uncheck the types you do not want.
+* Fixed: after accepting the privacy notice the message field stayed locked until the closing animation ended, so a question typed right away could be lost. It is now unlocked immediately.
+* Fixed: reopening the chat after moving to another page showed the start of the conversation instead of the latest message.
+* The opening bubble no longer reappears once the visitor has written to the chatbot, or after the visitor closes it with the X (until the end of the browser session). It also no longer pops up right after the chat is closed.
+* Fixed: the base prompt and training text limits counted bytes instead of characters, so a long text with accents could be refused and lost on save. Characters are now counted, and a text over the limit stays on the page with a message.
+* The Chatbots list has an on/off switch in the Status column to show or hide each chatbot on the site without opening its settings. It changes the same setting as Display & Placement.
+* Pro: exported template ZIP files are named after the chatbot, for example framboisine-template.zip.
+
 = 1.2.7 =
 * Fixed: on sites with a page cache (LiteSpeed, WP Rocket, Cloudflare and similar) the chat could stop working for logged-out visitors once the cached page was more than a day old, answering every message with an error. The widget now fetches a fresh security token when the cached one has expired and retries the request automatically.
 * Usage limits, in Settings → API under "Usage limits (all chatbots)": the daily limit of AI requests for the whole site can now be changed from the panel, which also shows how many requests were used today. Each visitor can send at most 15 messages per minute, 100 per hour and 400 per day by default; the three limits are adjustable, 0 turns a limit off, and administrators are never limited.
@@ -214,6 +224,9 @@ You can import a template file (ZIP, with images) in the free plugin. Botshido P
 * First public release.
 
 == Upgrade Notice ==
+
+= 1.2.8 =
+The chatbot can now link to the pages and posts its answers come from.
 
 = 1.2.7 =
 Fixes the chat not answering logged-out visitors on sites with a page cache, and adds usage limits with email alerts to keep AI costs under control. Requires PHP 8.1 or later.

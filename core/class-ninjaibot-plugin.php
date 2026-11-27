@@ -256,6 +256,7 @@ class NinjaiBot_Plugin {
         $this->loader->add_action( 'admin_enqueue_scripts', $this->admin, 'enqueue_assets' );
         $this->loader->add_action( 'admin_post_ninjaibot_save_chatbot', $this->admin, 'handle_save_chatbot' );
         $this->loader->add_action( 'admin_post_ninjaibot_delete_chatbot', $this->admin, 'handle_delete_chatbot' );
+        $this->loader->add_action( 'wp_ajax_ninjaibot_toggle_chatbot_enabled', $this->admin, 'ajax_toggle_chatbot_enabled' );
         if ( $this->kb_admin_ajax instanceof NinjaiBot_KB_Admin_Ajax ) {
             $this->loader->add_action( 'admin_post_ninjaibot_reindex_kb', $this->kb_admin_ajax, 'ninjaibot_reindex_kb' );
             $this->loader->add_action( 'admin_post_ninjaibot_retry_kb_reindex_job', $this->kb_admin_ajax, 'ninjaibot_retry_kb_reindex_job' );

@@ -310,7 +310,7 @@ class NinjaiBot_KB_Admin_Ajax {
                 }
 
                 $max_length = 100000;
-                if ( strlen( $new_training_data ) > $max_length ) {
+                if ( NinjaiBot_Settings_Admin::count_characters( $new_training_data ) > $max_length ) {
                   $redirect_args['msg'] = 'kb_training_file_error';
                   $redirect_args['message'] = __( 'Training data limit exceeded (100000 chars).', 'botshido' );
                 } else {

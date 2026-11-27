@@ -114,6 +114,8 @@ class NinjaiBot_LLM_Request_Builder {
       $system_content .= "You MUST use the following information to answer questions about this business or service.\n";
       $system_content .= "Do not contradict it, do not say you lack information when it is present below, and do not invent details outside it:\n";
       $system_content .= (string) $args['retrieved_context'] . "\n\n";
+      $system_content .= "LINKS: add a link only when the user asks for one or when opening that page clearly helps them. Write it as a Markdown link with a short descriptive text, copying the URL exactly. ";
+      $system_content .= "Use only URLs that appear in these instructions or in the information above; never invent, guess or alter a URL. The [Source page: ...] labels are for your reference: do not reproduce them in the answer.\n\n";
     }
 
     $provider = isset( $args['provider'] ) ? (string) $args['provider'] : 'openai';

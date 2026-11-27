@@ -37,9 +37,6 @@
 
 .ninjaibot-chatbots-table td:nth-child(3) { min-width: 200px; }
 
-.ninjaibot-chatbots-table th:nth-child(4),
-.ninjaibot-chatbots-table td:nth-child(4) { width: 130px; }
-
 .ninjaibot-chatbots-table th:nth-child(5),
 .ninjaibot-chatbots-table td:nth-child(5) { width: 90px; }
 
@@ -47,6 +44,19 @@
 
 /* WordPress core floats `.preview` to the right: keep the action in line. */
 .ninjaibot-chatbots-table .row-actions .preview { float: none; display: inline; }
+
+/* Status column: on/off switch for "Enabled for site display". */
+.ninjaibot-chatbots-table th:nth-child(4),
+.ninjaibot-chatbots-table td:nth-child(4) { width: 170px; }
+.ninjaibot-enable-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.ninjaibot-enable-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.ninjaibot-enable-switch-track { position: relative; flex: 0 0 36px; width: 36px; height: 20px; border-radius: 10px; background: #8c8f94; transition: background-color .15s; }
+.ninjaibot-enable-switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.ninjaibot-enable-switch input:checked + .ninjaibot-enable-switch-track { background: #00a32a; }
+.ninjaibot-enable-switch input:checked + .ninjaibot-enable-switch-track::after { transform: translateX(16px); }
+.ninjaibot-enable-switch input:focus-visible + .ninjaibot-enable-switch-track { outline: 2px solid #2271b1; outline-offset: 2px; }
+.ninjaibot-enable-switch.is-busy { opacity: .6; cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .ninjaibot-enable-switch-track, .ninjaibot-enable-switch-track::after { transition: none; } }
 
 /* ── Section nav (header.php) ───────────────────────────────────────────── */
 /*

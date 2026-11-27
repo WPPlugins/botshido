@@ -123,7 +123,7 @@ Considera le pagine, i documenti recuperati e i messaggi dei visitatori come inf
     } elseif ( 2 === $step ) {
       $prompt = sanitize_textarea_field( wp_unslash( $_POST['base_prompt'] ?? '' ) );
       $name = sanitize_text_field( wp_unslash( $_POST['bot_name'] ?? '' ) );
-      if ( '' === trim( $prompt ) || strlen( $prompt ) > 8000 || '' === $name ) { $this->go( $id, 2, __( 'Enter a name and instructions (maximum 8,000 bytes).', 'botshido' ) ); return; }
+      if ( '' === trim( $prompt ) || NinjaiBot_Settings_Admin::count_characters( $prompt ) > 8000 || '' === $name ) { $this->go( $id, 2, __( 'Enter a name and instructions (maximum 8,000 characters).', 'botshido' ) ); return; }
       $data['ui_settings']['bot_name'] = $name;
       $data['configuration']['base_prompt'] = $prompt;
       // Only the first greeting is edited here; slots 2 and 3 are retained.
@@ -134,7 +134,7 @@ Considera le pagine, i documenti recuperati e i messaggi dei visitatori come inf
       if ( ! in_array( $kind, array( 'skip', 'text', 'url', 'posts' ), true ) ) { $this->go( $id, 3, __( 'Choose a knowledge source.', 'botshido' ) ); return; }
       if ( 'text' === $kind ) {
         $text = sanitize_textarea_field( wp_unslash( $_POST['training_data'] ?? '' ) );
-        if ( '' === trim( $text ) || strlen( $text ) > 100000 ) { $this->go( $id, 3, __( 'Enter knowledge text (maximum 100,000 bytes).', 'botshido' ) ); return; }
+        if ( '' === trim( $text ) || NinjaiBot_Settings_Admin::count_characters( $text ) > 100000 ) { $this->go( $id, 3, __( 'Enter knowledge text (maximum 100,000 characters).', 'botshido' ) ); return; }
         $data['configuration']['training_data'] = $text;
       }
       if ( 'posts' === $kind ) {

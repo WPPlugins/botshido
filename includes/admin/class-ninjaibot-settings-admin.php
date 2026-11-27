@@ -301,13 +301,25 @@ class NinjaiBot_Settings_Admin {
   }
 
   /**
+   * Length as the editor counts it: characters, with each line break as one.
+   *
+   * strlen() counts bytes, so accented text was refused well below the limit.
+   *
+   * @param string $text Text.
+   * @return int
+   */
+  public static function count_characters( $text ) {
+    return mb_strlen( str_replace( "\r\n", "\n", (string) $text ), 'UTF-8' );
+  }
+
+  /**
    * Validate Base Prompt. Hard limit: 8,000 chars — this text is injected into
    * every LLM system prompt, so keeping it short matters for token cost.
    */
   public function validate_base_prompt( $input ) {
     $max_length = 8000;
     $input      = sanitize_textarea_field( $input );
-    if ( strlen( $input ) > $max_length ) {
+    if ( self::count_characters( $input ) > $max_length ) {
       add_settings_error(
         'custom_ai_chatbot_base_prompt',
         'base_prompt_error',
@@ -346,7 +358,7 @@ class NinjaiBot_Settings_Admin {
   public function validate_training_data( $input ) {
     $max_length = 100000;
     $input      = sanitize_textarea_field( $input );
-    if ( strlen( $input ) > $max_length ) {
+    if ( self::count_characters( $input ) > $max_length ) {
       add_settings_error(
         'custom_ai_chatbot_training_data',
         'training_data_error',

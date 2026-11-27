@@ -178,6 +178,7 @@
     var conversation = [];
     var isChatbotOpen = false;
     var teaserVisible = false;
+    var chatOpenedOnPage = false;
     var firstUserMessageTracked = false;
     var switcher = config.switcher || {};
     var blockSwitchTargets = $.isArray(config.block_switch_targets) ? config.block_switch_targets.slice() : [];
@@ -987,8 +988,25 @@
       teaserVisible = false;
     }
 
+    // Closed by the visitor: stays closed for the rest of the session.
+    function dismissTeaserBubble() {
+      setSessionValue('teaser_dismissed', 'true');
+      hideTeaserBubble();
+    }
+
+    function hasUserMessages() {
+      return ($.isArray(conversation) && conversation.some(function (entry) {
+        return entry && entry.role === 'user';
+      })) || getEl('ninjaibot-chat-window').find('.ninjaibot-user-message').length > 0;
+    }
+
     function showTeaserBubble() {
       if (isChatbotOpen || teaserVisible || !autoOpenEnabled) {
+        return;
+      }
+      // The teaser invites visitors who have not talked to the bot yet: not
+      // after they wrote, dismissed it, or opened the chat on this page.
+      if (chatOpenedOnPage || getSessionValue('teaser_dismissed') === 'true' || hasUserMessages()) {
         return;
       }
 
@@ -1243,6 +1261,7 @@
       getEl('ninjaibot-modal').show();
       getEl('ninjaibot-fab').removeClass('fab-animated fab-animation-continuous fab-animation-intermittent fab-animation-move').hide();
       isChatbotOpen = true;
+      chatOpenedOnPage = true;
       trackEvent('chat_open');
       displayInitialBotMessageIfNeeded();
 
@@ -1264,6 +1283,12 @@
       } else {
         enableChatbot();
       }
+      // History is restored while the window is hidden, where scrolling has no
+      // effect: show the latest message now that it has a height. Without
+      // consent stay at the top, where the restored privacy notice is.
+      if ((!gdprEnabled || getSessionValue('gdpr_consent') === 'true') && getEl('ninjaibot-chat-window').find('.ninjaibot-user-message').length) {
+        scrollChatToBottom();
+      }
       $root.trigger('ninjaibot:opened');
     }
 
@@ -1283,9 +1308,6 @@
       isChatbotOpen = false;
       getEl('ninjaibot-fab').trigger('focus');
       $root.trigger('ninjaibot:closed');
-      if (autoOpenEnabled) {
-        window.setTimeout(showTeaserBubble, 500);
-      }
     }
 
     function resetConversation() {
@@ -1871,7 +1893,7 @@
 
       $root.on('click', '.ninjaibot-teaser', function (e) {
         if ($(e.target).hasClass('ninjaibot-teaser-close')) {
-          hideTeaserBubble();
+          dismissTeaserBubble();
           return;
         }
         trackEvent('teaser_click');
@@ -1881,7 +1903,7 @@
       $root.on('click', '.ninjaibot-teaser-close', function (e) {
         e.preventDefault();
         e.stopPropagation();
-        hideTeaserBubble();
+        dismissTeaserBubble();
       });
 
       getEl('ninjaibot-close').on('click', closeChatbot);
@@ -1908,9 +1930,11 @@
         if (!hadConsent && isChatbotOpen) {
           trackEvent('chat_open');
         }
+        // Unlock the input now: browsers can pause animations, and waiting for
+        // the fade would leave the field disabled and lose what is typed.
+        enableChatbot();
         getEl('ninjaibot-gdpr-notice').fadeOut(300, function () {
           $(this).remove();
-          enableChatbot();
         });
       });
 

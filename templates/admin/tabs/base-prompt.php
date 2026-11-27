@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     <tr valign="top">
       <th scope="row"><?php esc_html_e( 'Base Prompt (System Prompt)', 'botshido' ); ?></th>
       <td><?php $base_prompt = get_option( 'custom_ai_chatbot_base_prompt' ); ?>
-        <textarea id="custom_ai_chatbot_base_prompt" name="custom_ai_chatbot_base_prompt" rows="8"><?php echo esc_textarea( $base_prompt ); ?></textarea>
+        <textarea id="custom_ai_chatbot_base_prompt" data-limit-message="<?php /* translators: %d: character limit */ echo esc_attr( sprintf( __( 'Base Prompt exceeds the %d-character limit. This field is sent on every request — keep it concise.', 'botshido' ), 8000 ) ); ?>" name="custom_ai_chatbot_base_prompt" rows="8"><?php echo esc_textarea( $base_prompt ); ?></textarea>
         <p><?php esc_html_e( 'Characters:', 'botshido' ); ?> <span id="base_prompt_char_count">0</span></p>
         <p><?php esc_html_e( 'Instructions and persona for the chatbot. This text is included in every request — keep it concise. Describe the role, tone rules, and any fixed constraints.', 'botshido' ); ?><br>
           <?php esc_html_e( 'Example: "You are a virtual assistant providing technical support to customers."', 'botshido' ); ?><br>

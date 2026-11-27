@@ -12,6 +12,34 @@
 			}
 		});
 
+		// Chatbots list: show/hide a chatbot on the site without opening its settings.
+		$(document).on('change', '.ninjaibot-enable-toggle', function () {
+			var $input = $(this), $label = $input.closest('.ninjaibot-enable-switch'), wanted = $input.prop('checked');
+			$input.prop('disabled', true);
+			$label.addClass('is-busy');
+			$.post(ninjaibotAdmin.ajaxurl, {
+				action: 'ninjaibot_toggle_chatbot_enabled',
+				nonce: ninjaibotAdmin.toggleNonce,
+				chatbot_id: $input.data('chatbot-id'),
+				enabled: wanted ? '1' : '0'
+			}).done(function (res) {
+				if (res && res.success) {
+					$input.prop('checked', !!res.data.enabled);
+					$label.find('.ninjaibot-enable-switch-label').text(res.data.label);
+				} else {
+					$input.prop('checked', !wanted);
+					window.alert((res && res.data && res.data.message) || i18nGlobal.toggle_failed);
+				}
+			}).fail(function (xhr) {
+				$input.prop('checked', !wanted);
+				var msg = xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message;
+				window.alert(msg || i18nGlobal.toggle_failed);
+			}).always(function () {
+				$input.prop('disabled', false);
+				$label.removeClass('is-busy');
+			});
+		});
+
 		// Track unsaved changes on any settings form so the header selectors
 		// can warn before navigating away (the selectors navigate immediately,
 		// which would silently discard edits).

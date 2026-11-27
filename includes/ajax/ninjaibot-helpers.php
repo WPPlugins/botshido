@@ -270,6 +270,7 @@ function ninjaibot_is_rate_limited( $bucket, $max, $window ) {
   }
 
   // Atomically increment (or insert) the counter in a single SQL round-trip.
+  // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic counter: update_option() would lose increments under concurrent requests; the value must not come from cache.
   $wpdb->query(
     $wpdb->prepare(
       "INSERT INTO {$wpdb->options} (option_name, option_value, autoload)
@@ -359,6 +360,7 @@ function ninjaibot_acquire_chat_session_lock( $session_id, $chatbot_id ) {
   $now     = time();
   $expires = (string) ( $now + max( 30, $ttl ) );
 
+  // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Session lock: INSERT IGNORE is the atomic acquire; add_option() cannot report a lost race.
   $inserted = $wpdb->query(
     $wpdb->prepare(
       "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
@@ -370,10 +372,12 @@ function ninjaibot_acquire_chat_session_lock( $session_id, $chatbot_id ) {
   if ( 1 !== (int) $inserted ) {
     // Held by another request: take it over only when it has expired, with a
     // compare-and-set so two late requests cannot both win.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Session lock: must read the live row, a cached value would allow a double take-over.
     $current = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) );
     if ( null === $current || (int) $current > $now ) {
       return false;
     }
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Session lock: compare-and-set take-over, only possible in a single UPDATE.
     $taken = $wpdb->query(
       $wpdb->prepare(
         "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s",
@@ -392,6 +396,7 @@ function ninjaibot_acquire_chat_session_lock( $session_id, $chatbot_id ) {
     static function () use ( $name, $expires ) {
       global $wpdb;
       // Delete only our own lock (a stale take-over sets a different value).
+      // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Session lock: conditional delete; delete_option() would also remove a lock taken over by another request.
       $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s", $name, $expires ) );
     }
   );

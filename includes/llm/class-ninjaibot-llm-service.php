@@ -114,6 +114,7 @@ class NinjaiBot_LLM_Service {
 
     // Same atomic increment as ninjaibot_is_rate_limited(); the *_exp marker
     // (next UTC midnight) lets the daily cleanup sweep drop past days' rows.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic daily counter: update_option() would lose increments under concurrent requests.
     $wpdb->query(
       $wpdb->prepare(
         "INSERT INTO {$wpdb->options} (option_name, option_value, autoload)
@@ -177,6 +178,7 @@ class NinjaiBot_LLM_Service {
 
     global $wpdb;
     $flag    = 'ninjaibot_rl_budget_alert_' . $level . '_' . gmdate( 'Ymd' );
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Budget alert: INSERT IGNORE claims the flag atomically so only one request sends the email.
     $claimed = $wpdb->query(
       $wpdb->prepare(
         "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, '1', 'no')",

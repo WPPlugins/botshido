@@ -356,6 +356,9 @@ jQuery(document).ready(function ($) {
   // Function to update character count (Base Prompt, Training Data)
   function updateCharCount(textareaId, counterId, maxLength) {
     var textLength = $(textareaId).val().length;
+    // Over the limit the server refuses the text: block the save here, so
+    // what was typed stays on the page instead of being lost.
+    $(textareaId)[0].setCustomValidity(textLength > maxLength ? ($(textareaId).attr('data-limit-message') || ' ') : '');
     $(counterId).text(textLength + '/' + maxLength);
     if (textLength > maxLength) {
       $(counterId).css('color', 'red');

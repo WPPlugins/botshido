@@ -163,6 +163,7 @@ class NinjaiBot_Admin {
 				'ajaxurl'       => admin_url( 'admin-ajax.php' ),
 				'templateNonce' => wp_create_nonce( 'ninjaibot_template' ),
 				'testKeyNonce'  => wp_create_nonce( 'ninjaibot_test_api_key' ),
+				'toggleNonce'   => wp_create_nonce( 'ninjaibot_toggle_chatbot' ),
 				'i18n'          => array(
 					'exporting'       => __( 'Exporting…', 'botshido' ),
 					'export_failed'   => __( 'Export failed.', 'botshido' ),
@@ -182,6 +183,7 @@ class NinjaiBot_Admin {
                 'unsaved_changes' => __( 'You have unsaved changes. Leave this page and discard them?', 'botshido' ),
 					'testing_key'     => __( 'Testing…', 'botshido' ),
 					'test_failed'     => __( 'Connection test failed.', 'botshido' ),
+					'toggle_failed'   => __( 'The change was not saved. Please try again.', 'botshido' ),
 				),
 			)
 		);
@@ -344,6 +346,47 @@ class NinjaiBot_Admin {
 	}
 
 	/**
+	 * AJAX: show or hide a chatbot on the site from the Chatbots list.
+	 *
+	 * Changes only configuration.enabled, the same flag as Display & Placement →
+	 * "Enable chatbot". Inactive or archived chatbots are refused: there the
+	 * status decides, and the flag would have no visible effect.
+	 *
+	 * @return void
+	 */
+	public function ajax_toggle_chatbot_enabled() {
+		check_ajax_referer( 'ninjaibot_toggle_chatbot', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Not allowed.', 'botshido' ) ), 403 );
+		}
+
+		$chatbot_id = isset( $_POST['chatbot_id'] ) ? absint( wp_unslash( $_POST['chatbot_id'] ) ) : 0;
+		$enabled    = isset( $_POST['enabled'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['enabled'] ) );
+		$chatbot    = $chatbot_id > 0 ? $this->chatbot_manager->get_chatbot( $chatbot_id ) : null;
+		if ( ! $chatbot instanceof NinjaiBot_Chatbot_Model ) {
+			wp_send_json_error( array( 'message' => __( 'Chatbot not found.', 'botshido' ) ), 404 );
+		}
+		if ( 'active' !== (string) $chatbot->get_status() ) {
+			wp_send_json_error( array( 'message' => __( 'Only active chatbots can be shown on the site.', 'botshido' ) ), 400 );
+		}
+
+		$data                             = $chatbot->to_array();
+		$data['configuration']['enabled'] = $enabled ? 1 : 0;
+		$updated                          = $this->chatbot_manager->update_chatbot( $chatbot_id, $data );
+		if ( ! $updated instanceof NinjaiBot_Chatbot_Model ) {
+			wp_send_json_error( array( 'message' => __( 'Unable to save chatbot.', 'botshido' ) ), 500 );
+		}
+
+		$now_enabled = (bool) $updated->get_configuration_setting( 'enabled', true );
+		wp_send_json_success(
+			array(
+				'enabled' => $now_enabled,
+				'label'   => $now_enabled ? __( 'Enabled for site display', 'botshido' ) : __( 'Hidden from site', 'botshido' ),
+			)
+		);
+	}
+
+	/**
 	 * Render chatbot admin page.
 	 *
 	 * @return void
@@ -493,7 +536,14 @@ class NinjaiBot_Admin {
 								<?php
 								$list_status = (string) $chatbot->get_status();
 								if ( 'active' === $list_status ) {
-									echo esc_html( $chatbot->get_configuration_setting( 'enabled', true ) ? __( 'Enabled for site display', 'botshido' ) : __( 'Hidden from site', 'botshido' ) );
+									$list_enabled = (bool) $chatbot->get_configuration_setting( 'enabled', true );
+									?>
+									<label class="ninjaibot-enable-switch">
+										<input type="checkbox" role="switch" class="ninjaibot-enable-toggle" data-chatbot-id="<?php echo esc_attr( (string) $chatbot->get_id() ); ?>" <?php checked( $list_enabled ); ?> aria-label="<?php echo esc_attr( sprintf( /* translators: %s: chatbot name. */ __( 'Show %s on the site', 'botshido' ), $chatbot->get_name() ) ); ?>">
+										<span class="ninjaibot-enable-switch-track" aria-hidden="true"></span>
+										<span class="ninjaibot-enable-switch-label"><?php echo esc_html( $list_enabled ? __( 'Enabled for site display', 'botshido' ) : __( 'Hidden from site', 'botshido' ) ); ?></span>
+									</label>
+									<?php
 								} elseif ( 'inactive' === $list_status ) {
 									esc_html_e( 'Inactive', 'botshido' );
 								} else {

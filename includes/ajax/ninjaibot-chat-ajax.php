@@ -173,6 +173,7 @@ function ninjaibot_refresh_nonce() {
 
   // The response must never be cached, or it would recreate the problem.
   nocache_headers();
+  // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own hook, not one of ours.
   do_action( 'litespeed_control_set_nocache', 'botshido nonce refresh' );
 
   wp_send_json_success( array( 'nonce' => wp_create_nonce( 'ninjaibot_nonce' ) ) );

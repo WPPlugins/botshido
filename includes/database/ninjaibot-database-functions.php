@@ -1360,6 +1360,36 @@ function ninjaibot_sync_wp_posts_to_kb( $post_types = array( 'page', 'post' ), $
   ninjaibot_cleanup_missing_wp_post_docs( $chatbot_id, $active_source_keys );
 }
 
+/**
+ * Post types an indexing run may contain.
+ *
+ * Selecting a page or post by hand is enough to index it, even when its type
+ * is not checked.
+ *
+ * @param array $post_types     Checked post types.
+ * @param array $selected_posts Manually selected post IDs.
+ * @return array
+ */
+function ninjaibot_get_kb_selection_post_types( $post_types, $selected_posts ) {
+  if ( empty( $selected_posts ) ) {
+    return (array) $post_types;
+  }
+
+  return array_values( array_unique( array_merge( (array) $post_types, array( 'page', 'post' ) ) ) );
+}
+
+/**
+ * IDs of the posts to index.
+ *
+ * A manual selection narrows pages and posts only, because the selection list
+ * offers nothing else, and applies whether or not those two types are checked.
+ * Every other checked post type is indexed in full.
+ *
+ * @param array $post_types     Checked post types.
+ * @param array $selected_posts Manually selected post IDs; empty means no selection.
+ * @param int   $chatbot_id     Chatbot ID.
+ * @return int[]
+ */
 function ninjaibot_get_kb_post_ids_for_reindex( $post_types = array( 'page', 'post' ), $selected_posts = array(), $chatbot_id = 0 ) {
   $post_types = array_values( array_unique( array_filter( array_map( 'sanitize_key', (array) $post_types ) ) ) );
   if ( empty( $post_types ) ) {
@@ -1371,10 +1401,11 @@ function ninjaibot_get_kb_post_ids_for_reindex( $post_types = array( 'page', 'po
   $kb_language       = ninjaibot_get_kb_language( $chatbot_id );
   $previous_language = ninjaibot_switch_kb_language( $kb_language );
 
+  $all_ids = array();
   if ( ! empty( $selected_posts ) ) {
     $posts = get_posts(
       ninjaibot_add_kb_language_query_args( array(
-        'post_type'      => $post_types,
+        'post_type'      => ninjaibot_get_kb_selection_post_types( $post_types, $selected_posts ),
         'post_status'    => 'publish',
         'has_password'           => false,
         'post__in'       => $selected_posts,
@@ -1384,12 +1415,16 @@ function ninjaibot_get_kb_post_ids_for_reindex( $post_types = array( 'page', 'po
         'no_found_rows'  => true,
       ), $kb_language )
     );
-    ninjaibot_restore_kb_language( $previous_language );
+    $all_ids    = array_map( 'intval', (array) $posts );
+    $post_types = array_values( array_diff( $post_types, array( 'page', 'post' ) ) );
 
-    return array_values( array_unique( array_filter( array_map( 'intval', (array) $posts ) ) ) );
+    // An empty post_type would make WordPress query plain posts.
+    if ( empty( $post_types ) ) {
+      ninjaibot_restore_kb_language( $previous_language );
+      return array_values( array_unique( array_filter( $all_ids ) ) );
+    }
   }
 
-  $all_ids  = array();
   $per_page = 200;
   $page     = 1;
   do {
@@ -1451,6 +1486,15 @@ function ninjaibot_reindex_all_kb( $chatbot_id = 0 ) {
     ? (array) ninjaibot_get_kb_config_value( $chatbot_id, 'kb_selected_posts', 'ninjaibot_kb_selected_posts', array() )
     : (array) get_option( 'ninjaibot_kb_selected_posts', array() );
   $selected_posts = array_values( array_unique( array_filter( array_map( 'intval', $selected_posts ) ) ) );
+
+  if ( ! empty( $selected_posts ) ) {
+    $post_types     = ninjaibot_get_kb_selection_post_types( $post_types, $selected_posts );
+    $selected_posts = ninjaibot_get_kb_post_ids_for_reindex( $post_types, $selected_posts, $chatbot_id );
+    if ( empty( $selected_posts ) ) {
+      ninjaibot_cleanup_missing_wp_post_docs( $chatbot_id, array() );
+      return;
+    }
+  }
 
   ninjaibot_sync_wp_posts_to_kb( $post_types, $selected_posts, $chatbot_id );
 }
@@ -1581,6 +1625,78 @@ function ninjaibot_delete_kb_url_sources( $source_keys, $chatbot_id = 0 ) {
   return $deleted;
 }
 /**
+ * Title and permalink of the WordPress post a knowledge base document comes from.
+ *
+ * Resolved at retrieval time, so it follows slug changes without reindexing.
+ * Only pages any visitor can open get a source: imported URLs may point to
+ * private or staging addresses and are deliberately left out.
+ *
+ * @param string $source_key Document key: 'post:ID' or 'chatbot:N|post:ID'.
+ * @return array{title: string, url: string}|null
+ */
+function ninjaibot_get_kb_post_source( $source_key ) {
+  if ( ! preg_match( '/(?:^|\|)post:(\d+)$/', (string) $source_key, $matches ) ) {
+    return null;
+  }
+
+  $post = get_post( (int) $matches[1] );
+  if ( ! $post || 'publish' !== $post->post_status || '' !== (string) $post->post_password || ! is_post_type_viewable( $post->post_type ) ) {
+    return null;
+  }
+
+  $url = esc_url_raw( (string) get_permalink( $post ) );
+  if ( '' === $url ) {
+    return null;
+  }
+
+  $title = html_entity_decode( wp_strip_all_tags( (string) get_the_title( $post ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+
+  return array(
+    'title' => trim( preg_replace( '/\s+/', ' ', $title ) ),
+    'url'   => $url,
+  );
+}
+
+/**
+ * Turn retrieved chunk rows into the context text sent to the LLM.
+ *
+ * @param array<int, array<string, mixed>> $rows Rows with chunk_text and, optionally, source_key.
+ * @return string
+ */
+function ninjaibot_format_kb_context_rows( $rows ) {
+  $parts   = array();
+  $sources = array();
+
+  foreach ( (array) $rows as $row ) {
+    $text = trim( preg_replace( '/\s+/', ' ', isset( $row['chunk_text'] ) ? (string) $row['chunk_text'] : '' ) );
+    if ( '' === $text ) {
+      continue;
+    }
+
+    $source_key = isset( $row['source_key'] ) ? (string) $row['source_key'] : '';
+    $first_use  = ! array_key_exists( $source_key, $sources );
+    if ( $first_use ) {
+      $sources[ $source_key ] = ninjaibot_get_kb_post_source( $source_key );
+    }
+
+    $label  = '';
+    $source = $sources[ $source_key ];
+    if ( null !== $source ) {
+      // The URL is sent once per page; its other chunks only repeat the title.
+      $details = $first_use ? array( $source['title'], $source['url'] ) : array( $source['title'] );
+      $details = array_filter( $details, 'strlen' );
+      if ( ! empty( $details ) ) {
+        $label = '[Source page: ' . implode( ' | ', $details ) . '] ';
+      }
+    }
+
+    $parts[] = '- ' . $label . $text;
+  }
+
+  return implode( "\n", $parts );
+}
+
+/**
  * Run a FULLTEXT (MATCH ... AGAINST) query without letting $wpdb print its failure.
  *
  * Databases without MySQL FULLTEXT (SQLite, used by WordPress Studio and
@@ -1668,7 +1784,7 @@ function ninjaibot_get_kb_context_for_query( $query, $limit = 4, $chatbot_id = 0
         $candidate_limit = max( 1, $candidate_limit );
 
         $emb_where_sql = 'WHERE c.embedding IS NOT NULL AND MATCH(c.chunk_text) AGAINST (%s IN NATURAL LANGUAGE MODE)' . $where_sql;
-        $emb_sql = "SELECT c.chunk_text, c.embedding
+        $emb_sql = "SELECT c.chunk_text, c.embedding, d.source_key
              FROM {$chunks_table} c
              INNER JOIN {$docs_table} d ON d.id = c.doc_id
              {$emb_where_sql}
@@ -1689,7 +1805,7 @@ function ninjaibot_get_kb_context_for_query( $query, $limit = 4, $chatbot_id = 0
           $scan_limit = max( 1, $scan_limit );
 
           $emb_where_sql = '' === $where_sql ? 'WHERE c.embedding IS NOT NULL' : 'WHERE c.embedding IS NOT NULL' . $where_sql;
-          $emb_sql = "SELECT c.chunk_text, c.embedding
+          $emb_sql = "SELECT c.chunk_text, c.embedding, d.source_key
                FROM {$chunks_table} c
                INNER JOIN {$docs_table} d ON d.id = c.doc_id
                {$emb_where_sql}
@@ -1712,6 +1828,7 @@ function ninjaibot_get_kb_context_for_query( $query, $limit = 4, $chatbot_id = 0
             $scored[] = array(
               'score'      => NinjaiBot_Embedding_Service::cosine_similarity( $query_vector, $vec ),
               'chunk_text' => (string) $row['chunk_text'],
+              'source_key' => isset( $row['source_key'] ) ? (string) $row['source_key'] : '',
             );
           }
           if ( ! empty( $scored ) ) {
@@ -1719,15 +1836,9 @@ function ninjaibot_get_kb_context_for_query( $query, $limit = 4, $chatbot_id = 0
               return $b['score'] <=> $a['score'];
             } );
             $top = array_slice( $scored, 0, $limit );
-            $parts = array();
-            foreach ( $top as $item ) {
-              $text = trim( preg_replace( '/\s+/', ' ', $item['chunk_text'] ) );
-              if ( '' !== $text ) {
-                $parts[] = '- ' . $text;
-              }
-            }
-            if ( ! empty( $parts ) ) {
-              return implode( "\n", $parts );
+            $context = ninjaibot_format_kb_context_rows( $top );
+            if ( '' !== $context ) {
+              return $context;
             }
           }
         }
@@ -1737,7 +1848,7 @@ function ninjaibot_get_kb_context_for_query( $query, $limit = 4, $chatbot_id = 0
 
   // --- FULLTEXT + LIKE fallback ---
   $sql_params = array_merge( array( $query ), $params, array( $query, $limit ) );
-  $sql = "SELECT c.id, c.chunk_text
+  $sql = "SELECT c.id, c.chunk_text, d.source_key
        FROM $chunks_table c
        INNER JOIN $docs_table d ON d.id = c.doc_id
        WHERE MATCH(c.chunk_text) AGAINST (%s IN NATURAL LANGUAGE MODE)
@@ -1751,7 +1862,7 @@ function ninjaibot_get_kb_context_for_query( $query, $limit = 4, $chatbot_id = 0
   if ( empty( $results ) ) {
     $like ='%' . $wpdb->esc_like( substr( $query, 0, 80 ) ) . '%';
     $like_params = array_merge( array( $like ), $params, array( $limit ) );
-    $sql_like = "SELECT c.id, c.chunk_text
+    $sql_like = "SELECT c.id, c.chunk_text, d.source_key
          FROM $chunks_table c
          INNER JOIN $docs_table d ON d.id = c.doc_id
          WHERE c.chunk_text LIKE %s
@@ -1782,7 +1893,7 @@ function ninjaibot_get_kb_context_for_query( $query, $limit = 4, $chatbot_id = 0
     $fallback_params[] = $fallback_limit;
     $fallback_where_sql = implode( ' AND ', $fallback_where_parts );
 
-    $sql_fallback = "SELECT c.chunk_text
+    $sql_fallback = "SELECT c.chunk_text, d.source_key
          FROM $chunks_table c
          INNER JOIN $docs_table d ON d.id = c.doc_id
          WHERE $fallback_where_sql
@@ -1796,16 +1907,9 @@ function ninjaibot_get_kb_context_for_query( $query, $limit = 4, $chatbot_id = 0
     return '';
   }
 
-  $parts = array();
-  foreach ( $results as $row ) {
-    if ( empty( $row['chunk_text'] ) ) {
-      continue;
-    }
-    $parts[] = '- ' . trim( preg_replace( '/\s+/', ' ', (string) $row['chunk_text'] ) );
-  }
-
-  return implode( "\n", $parts );
+  return ninjaibot_format_kb_context_rows( $results );
 }
+
 /**
  * Decode a conversation stored in the current JSON format.
  *
